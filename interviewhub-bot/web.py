@@ -22,6 +22,9 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qsl
 
 from aiohttp import web
+from aiogram.types import BufferedInputFile
+
+from cv_pdf import build_cv
 
 log = logging.getLogger("interviewhub.web")
 
@@ -101,6 +104,8 @@ def init_tables(db):
                 id INTEGER PRIMARY KEY AUTOINCREMENT, tg_id INTEGER, position TEXT,
                 score INTEGER, passed INTEGER, at TEXT);
             CREATE INDEX IF NOT EXISTS ix_attempts_user ON test_attempts (tg_id);
+            CREATE TABLE IF NOT EXISTS cv (
+                tg_id INTEGER PRIMARY KEY, data TEXT, updated_at TEXT, sent_at TEXT);
             CREATE TABLE IF NOT EXISTS reel_likes (
                 tg_id INTEGER, reel TEXT, at TEXT, PRIMARY KEY (tg_id, reel));
             CREATE TABLE IF NOT EXISTS promo_codes (
@@ -109,7 +114,7 @@ def init_tables(db):
             """
         )
         cols = {r[1] for r in con.execute("PRAGMA table_info(app_state)")}
-        for col, typ in (("promo_code", "TEXT"), ("promo_pct", "INTEGER DEFAULT 0"), ("base_amount", "INTEGER DEFAULT 0")):
+        for col, typ in (("promo_code", "TEXT"), ("promo_pct", "INTEGER DEFAULT 0"), ("base_amount", "INTEGER DEFAULT 0"), ("cv_access", "INTEGER DEFAULT 0")):
             if col not in cols:
                 con.execute(f"ALTER TABLE app_state ADD COLUMN {col} {typ}")
         con.commit()
@@ -117,7 +122,7 @@ def init_tables(db):
 
 def delete_app_data(db, tg_id):
     with closing(db()) as con:
-        for t in ("app_state", "lesson_progress", "test_attempts", "reel_likes"):
+        for t in ("app_state", "lesson_progress", "test_attempts", "reel_likes", "cv"):
             con.execute(f"DELETE FROM {t} WHERE tg_id=?", (tg_id,))
         con.commit()
 
@@ -227,6 +232,91 @@ def reel_base(reel):
 def reel_counts(con):
     real = dict(con.execute("SELECT reel, COUNT(*) FROM reel_likes GROUP BY reel").fetchall())
     return {r: reel_base(r) + real.get(r, 0) for r in REELS}
+
+
+# ---------------------------------------------------------------- CV
+CV_LIMITS = dict(s=200, long=900, exp=4, edu=3, bullets=5, skills=20, langs=5, certs=8)
+
+
+def cv_allowed(con, uid):
+    r = con.execute("SELECT pay_status, cv_access FROM app_state WHERE tg_id=?", (uid,)).fetchone()
+    return bool(r and ((PAYMENTS_ON and r["pay_status"] == "paid") or r["cv_access"]))
+
+
+def clean_cv(d):
+    """Ilovadan kelgan CV ma'lumotini tozalaydi va hajmini cheklaydi."""
+    L = CV_LIMITS
+    sv = lambda v, n=L["s"]: str(v or "").strip()[:n]
+    d = d if isinstance(d, dict) else {}
+    lst = lambda v, n: [x for x in (v if isinstance(v, list) else [])][:n]
+    out = {k: sv(d.get(k)) for k in ("name", "title", "phone", "email", "city", "linkedin")}
+    out["summary"] = sv(d.get("summary"), L["long"])
+    out["exp"] = [dict(role=sv(e.get("role")), company=sv(e.get("company")), place=sv(e.get("place")),
+                       start=sv(e.get("start"), 30), end=sv(e.get("end"), 30),
+                       bullets=[sv(b, 300) for b in lst(e.get("bullets"), L["bullets"]) if sv(b, 300)])
+                  for e in lst(d.get("exp"), L["exp"]) if isinstance(e, dict)]
+    out["edu"] = [dict(school=sv(e.get("school")), degree=sv(e.get("degree")), start=sv(e.get("start"), 30),
+                       end=sv(e.get("end"), 30)) for e in lst(d.get("edu"), L["edu"]) if isinstance(e, dict)]
+    out["skills"] = [sv(x, 60) for x in lst(d.get("skills"), L["skills"]) if sv(x, 60)]
+    out["langs"] = [dict(name=sv(x.get("name"), 40), level=sv(x.get("level"), 40))
+                    for x in lst(d.get("langs"), L["langs"]) if isinstance(x, dict) and sv(x.get("name"), 40)]
+    out["certs"] = [sv(x, 160) for x in lst(d.get("certs"), L["certs"]) if sv(x, 160)]
+    return out
+
+
+def cv_prefill(con, uid, tg_user):
+    """Botdagi anketa va ilova natijalaridan CV qoralamasini tayyorlaydi."""
+    u = con.execute("SELECT * FROM users WHERE tg_id=?", (uid,)).fetchone()
+    st = con.execute("SELECT picks FROM app_state WHERE tg_id=?", (uid,)).fetchone()
+    picks = json.loads(st["picks"] or "[]") if st else []
+    best = {}
+    for r in con.execute("SELECT position, MAX(score) s FROM test_attempts WHERE tg_id=? GROUP BY position", (uid,)):
+        best[r["position"]] = r["s"]
+    year = datetime.now(TZ).year
+    certs = [f"Interview Hub - {PN.get(k, k)} Interview Prep" + (f" (test {best[k]}/10)" if k in best else "") + f", {year}"
+             for k in picks if k in best]
+    name = (u["full_name"] if u and u["full_name"] else " ".join(x for x in (tg_user.get("first_name"), tg_user.get("last_name")) if x))
+    langs = [dict(name="English", level=u["level"] if u and u["level"] else ""), dict(name="Uzbek", level="Native")]
+    return dict(name=name, title=" | ".join(PN.get(k, k) for k in picks), phone=(u["phone"] if u else "") or "",
+                email="", city="Tashkent, Uzbekistan", linkedin="", summary="", exp=[], edu=[], skills=[],
+                langs=langs, certs=certs)
+
+
+async def api_cv(request):
+    user, body = await read_api(request)
+    uid, op = user["id"], body.get("op")
+    with closing(request.app["db"]()) as con:
+        ensure_state(con, user)
+        allowed = cv_allowed(con, uid)
+        row = con.execute("SELECT data, sent_at FROM cv WHERE tg_id=?", (uid,)).fetchone()
+        if op == "get":
+            data = json.loads(row["data"]) if row and row["data"] else cv_prefill(con, uid, user)
+            return json_resp({"ok": True, "allowed": allowed, "data": data, "sent_at": row["sent_at"] if row else None})
+        if not allowed:
+            return json_resp({"ok": False, "error": "locked"}, status=403)
+        if op in ("save", "send"):
+            data = clean_cv(body.get("data"))
+            con.execute("INSERT INTO cv (tg_id, data, updated_at) VALUES (?,?,?) ON CONFLICT(tg_id) DO UPDATE SET "
+                        "data=excluded.data, updated_at=excluded.updated_at", (uid, json.dumps(data, ensure_ascii=False), now_iso()))
+            con.commit()
+            if op == "save":
+                return json_resp({"ok": True})
+            if not data["name"] or not (data["phone"] or data["email"]):
+                return json_resp({"ok": False, "error": "required"})
+            pdf = build_cv(data)
+            fname = "CV_" + re.sub(r"[^A-Za-z0-9]+", "_", data["name"]).strip("_")[:40] + ".pdf"
+            try:
+                await request.app["bot"].send_document(
+                    uid, BufferedInputFile(pdf, filename=fname),
+                    caption="📄 CV tayyor! Kompaniyalarga yuborishdan oldin tekshirib chiqing.\n"
+                            "O'zgartirish kerak bo'lsa, ilovada «CV» bo'limida tahrirlab, qayta yuboring.")
+            except Exception as ex:
+                log.warning("CV yuborilmadi (%s): %s", uid, ex)
+                return json_resp({"ok": False, "error": "send"})
+            con.execute("UPDATE cv SET sent_at=? WHERE tg_id=?", (now_iso(), uid))
+            con.commit()
+            return json_resp({"ok": True, "sent": True})
+    raise web.HTTPBadRequest(text="bad op")
 
 
 _log_hits = {}
@@ -465,11 +555,11 @@ async def api_pay(request):
 
 async def api_status(request):
     user, _ = await read_api(request)
-    if not PAYMENTS_ON:
-        return json_resp({"paid": False})
     with closing(request.app["db"]()) as con:
         r = con.execute("SELECT pay_status FROM app_state WHERE tg_id=?", (user["id"],)).fetchone()
-    return json_resp({"paid": bool(r and r["pay_status"] == "paid")})
+        cv_ok = cv_allowed(con, user["id"])
+    paid = bool(PAYMENTS_ON and r and r["pay_status"] == "paid")
+    return json_resp({"paid": paid, "cv": cv_ok})
 
 
 async def api_quote(request):
@@ -690,7 +780,8 @@ async def admin_user(request):
     p = find_person(request)
     u, s, uid = p["u"], p["s"], p["uid"]
     csrf = esc(csrf_token(request))
-    msg = {"paid": "To'lov tasdiqlandi, nomzodga xabar yuborildi.", "rejected": "To'lov rad etildi.",
+    msg = {"cvon": "CV bo'limi ochildi, nomzodga xabar yuborildi.", "cvoff": "CV bo'limi yopildi.",
+           "paid": "To'lov tasdiqlandi, nomzodga xabar yuborildi.", "rejected": "To'lov rad etildi.",
            "reset": "To'lov holati tozalandi.", "passed": "Screening: o'tdi.", "fail": "Screening: o'tmadi.",
            "err": "Amalni bajarib bo'lmadi."}.get(request.query.get("m", ""), "")
 
@@ -751,6 +842,25 @@ async def admin_user(request):
         for a in reversed(p["attempts"])
     ) or "<tr><td class='empty' colspan='4'>Hali test topshirilmagan</td></tr>"
 
+    with closing(request.app["db"]()) as con:
+        cvr = con.execute("SELECT data, updated_at, sent_at FROM cv WHERE tg_id=?", (uid,)).fetchone()
+        cv_open = cv_allowed(con, uid)
+    cvd = json.loads(cvr["data"]) if cvr and cvr["data"] else None
+    acc_btn = form("cvaccess", "off" if s.get("cv_access") else "on",
+                   "CV bo'limini yopish" if s.get("cv_access") else "CV bo'limini ochish",
+                   "ghost" if s.get("cv_access") else "",
+                   "" if s.get("cv_access") else "Nomzodga CV bo'limi ochiladi va botdan xabar boradi. Davom etasizmi?")
+    if cvd:
+        cv_html = (f"<table class='kv'><tr><th>Lavozim</th><td>{esc(cvd.get('title'))}</td></tr>"
+                   f"<tr><th>Email / telefon</th><td>{esc(cvd.get('email'))} {esc(cvd.get('phone'))}</td></tr>"
+                   f"<tr><th>Tajriba</th><td>{len(cvd.get('exp') or [])} ta joy</td></tr>"
+                   f"<tr><th>Ko'nikmalar</th><td>{esc(', '.join(cvd.get('skills') or []) or '—')}</td></tr>"
+                   f"<tr><th>Oxirgi tahrir</th><td>{fmt_dt(cvr['updated_at'])}</td></tr>"
+                   f"<tr><th>Nomzodga yuborilgan</th><td>{fmt_dt(cvr['sent_at'])}</td></tr></table>"
+                   f"<div class='actions'><a class='btn' href='/admin/u/{uid}/cv.pdf'>📄 PDF yuklab olish</a> {acc_btn}</div>")
+    else:
+        cv_html = (f"<div class='hint'>Nomzod hali CV to'ldirmagan. CV bo'limi: <b>{'ochiq' if cv_open else 'yopiq'}</b>"
+                   f"{' (to‘lovdan keyin ochiladi)' if not cv_open else ''}.</div><div class='actions'>{acc_btn}</div>")
     body = f"""
 <a class='back' href='/admin'>← Barcha nomzodlar</a>
 {f"<div class='flash'>{esc(msg)}</div>" if msg else ""}
@@ -770,6 +880,7 @@ async def admin_user(request):
    <tr><th>Oxirgi faollik</th><td>{fmt_dt(s.get('last_seen'))}</td></tr>
    <tr><th>Til</th><td>{esc(s.get('lang') or '—')}</td></tr></table></section>
  <section class='card'><h2>Darslar</h2><table>{prog_rows}</table></section>
+ <section class='card wide'><h2>CV</h2>{cv_html}</section>
  <section class='card wide'><h2>Test urinishlari</h2><table><thead><tr><th>Sana</th><th>Pozitsiya</th><th>Ball</th><th>Natija</th></tr></thead>{test_rows}</table></section>
 </div>"""
     return page(p["name"], body)
@@ -795,6 +906,30 @@ async def admin_pay(request):
     if action == "confirm":
         await request.app["on_paid"](uid)
     raise web.HTTPFound(f"/admin/u/{uid}?m={'paid' if action == 'confirm' else 'rejected' if action == 'reject' else 'reset'}")
+
+
+async def admin_cvaccess(request):
+    uid = int(request.match_info["uid"])
+    on = request["form"].get("v") == "on"
+    with closing(request.app["db"]()) as con:
+        con.execute("INSERT OR IGNORE INTO app_state (tg_id, first_open) VALUES (?,?)", (uid, now_iso()))
+        con.execute("UPDATE app_state SET cv_access=? WHERE tg_id=?", (1 if on else 0, uid))
+        con.commit()
+    if on and request.app.get("on_cv_open"):
+        await request.app["on_cv_open"](uid)
+    raise web.HTTPFound(f"/admin/u/{uid}?m={'cvon' if on else 'cvoff'}")
+
+
+async def admin_cv_pdf(request):
+    uid = int(request.match_info["uid"])
+    with closing(request.app["db"]()) as con:
+        r = con.execute("SELECT data FROM cv WHERE tg_id=?", (uid,)).fetchone()
+    if not r or not r["data"]:
+        raise web.HTTPNotFound(text="CV yo'q")
+    d = json.loads(r["data"])
+    fname = "CV_" + re.sub(r"[^A-Za-z0-9]+", "_", d.get("name") or str(uid)).strip("_")[:40] + ".pdf"
+    return web.Response(body=build_cv(d), content_type="application/pdf",
+                        headers={"Content-Disposition": f"inline; filename={fname}", "Cache-Control": "no-store"})
 
 
 async def admin_screen(request):
@@ -993,17 +1128,17 @@ def page(title, body, nav=True, status=200):
 
 
 # ---------------------------------------------------------------- ishga tushirish
-def build_app(*, bot, db, token, on_paid, on_decide):
+def build_app(*, bot, db, token, on_paid, on_decide, on_cv_open=None):
     app = web.Application(middlewares=[cors], client_max_size=256 * 1024)
     password = os.getenv("ADMIN_PASSWORD", "").strip().strip('"').strip("'").strip()
     app["bot"], app["db"], app["token"], app["password"] = bot, db, token, password
-    app["on_paid"], app["on_decide"] = on_paid, on_decide
+    app["on_paid"], app["on_decide"], app["on_cv_open"] = on_paid, on_decide, on_cv_open
     app["secret"] = hashlib.sha256(f"ih-admin|{token}|{password}".encode()).digest()
     app["origins"] = {o.strip() for o in os.getenv("ALLOWED_ORIGINS", "https://sammakh.github.io").split(",") if o.strip()}
     for path, h in [("/hb", api_hb), ("/picks", api_picks), ("/sync", api_sync), ("/result", api_result),
                     ("/accept", api_accept), ("/pay", api_pay), ("/status", api_status), ("/quote", api_quote),
                     ("/promo", api_promo), ("/reels", api_reels), ("/like", api_like),
-                    ("/log", api_log)]:
+                    ("/log", api_log), ("/cv", api_cv)]:
         app.router.add_post("/api" + path, h)
         app.router.add_route("OPTIONS", "/api" + path, h)
     app.router.add_get("/", root)
@@ -1017,6 +1152,8 @@ def build_app(*, bot, db, token, on_paid, on_decide):
     app.router.add_get(r"/admin/u/{uid:\d+}/video", require_admin(admin_video))
     app.router.add_post(r"/admin/u/{uid:\d+}/pay", require_admin(admin_pay))
     app.router.add_post(r"/admin/u/{uid:\d+}/screen", require_admin(admin_screen))
+    app.router.add_post(r"/admin/u/{uid:\d+}/cvaccess", require_admin(admin_cvaccess))
+    app.router.add_get(r"/admin/u/{uid:\d+}/cv.pdf", require_admin(admin_cv_pdf))
     app.router.add_get("/admin/promo", require_admin(admin_promo))
     app.router.add_post("/admin/promo", require_admin(admin_promo_create))
     app.router.add_post(r"/admin/promo/{code:[A-Z0-9_-]{3,20}}/toggle", require_admin(admin_promo_toggle))

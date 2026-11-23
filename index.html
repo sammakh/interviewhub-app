@@ -283,6 +283,27 @@ body.reels .pad{padding:0;max-width:none;animation:none}
   .bk,.pos,.pm,.lg,.o,.btn{transition:transform .12s ease-out}
   .top{box-shadow:0 6px 18px rgba(194,53,54,.25)}
 }
+
+/* ===== CV ===== */
+.cvc{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0 14px;padding:14px;border-radius:18px;border:1px solid rgba(255,107,108,.4);background:linear-gradient(135deg,rgba(210,63,64,.22),rgba(23,23,28,.9))}
+.cvc .cvi{width:44px;height:44px;border-radius:12px;background:rgba(210,63,64,.3);display:flex;align-items:center;justify-content:center;font-size:22px}
+.cvc b{display:block;font-size:15px}.cvc small{font-size:12px;color:var(--mu)}.cvc .gt{color:var(--mu);font-size:20px}
+.cvs{background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:14px;margin-bottom:12px}
+.cvs h3{font-size:15px;margin:0 0 10px}
+.cvl{display:block;margin-bottom:10px}.cvl span{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
+.cvs input,.cvs textarea{width:100%;background:#0F0F13;border:1px solid var(--ln2);border-radius:12px;padding:11px 12px;color:#fff;font:inherit;font-size:15px;outline:none}
+.cvs textarea{resize:vertical;line-height:1.45}.cvs input:focus,.cvs textarea:focus{border-color:#D23F40}
+.cv2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cve{border:1px dashed var(--ln2);border-radius:14px;padding:12px;margin-bottom:10px}
+.cvb{display:inline-block;padding:9px 14px;border-radius:12px;background:var(--s2);border:1px solid var(--ln2);font-weight:700;font-size:13px;margin-top:4px}
+.cvb.sm{padding:10px 14px;margin:0}
+.cvx{font-size:12px;color:#FF6B6C;font-weight:700;margin-top:2px}.cvx.sm{padding:0 6px;font-size:16px}
+.cvrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}.cvrow input{flex:1;min-width:0}
+.sks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.sk{padding:7px 11px;border-radius:99px;border:1px solid var(--ln2);font-size:12.5px;font-weight:600;color:#DCDCE2}
+.sk.on{background:rgba(210,63,64,.22);border-color:#D23F40;color:#fff}
+.cvmsg.bad{background:rgba(255,107,108,.1);border-color:rgba(255,107,108,.4);color:#FFB3B3}
+.cvmsg{background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.35);color:#9FF0C9;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin:8px 0}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -397,7 +418,7 @@ function _render(){
   app.innerHTML=(isR?"":topBar())+`<div class="pad${enter?" enter":""}">${body}</div>`+nav()+(UI.sheet?sheet():"")+(UI.sv?svView():"")+(UI.zoom?`<div style="position:fixed;inset:0;z-index:40;background:#000;overflow:auto"><button class="back" style="position:fixed;top:12px;left:12px;z-index:41" onclick="UI.zoom=null;render()">← ${t('back')}</button><img src="${UI.zoom}" style="width:230%;max-width:none;display:block;margin-top:70px;background:#fff"></div>`:"");
   if(isR)setTimeout(rObserve,0);
 }
-function go(tab){UI.zoom=null;UI.sv=null;UI.tab=tab;UI.flow=null;UI.view=null;UI.sheet=null;render();scrollTo(0,0)}
+function go(tab){UI.zoom=null;UI.sv=null;UI.cvf=0;UI.tab=tab;UI.flow=null;UI.view=null;UI.sheet=null;render();scrollTo(0,0)}
 function setLang(l){S.lang=l;UI.sheet=null;save();render()}
 function sheet(){
   if(UI.sheet==="lang")return `<div class="sheet" onclick="UI.sheet=null;render()"><div onclick="event.stopPropagation()"><div class="grab"></div><b style="font-size:18px;display:block;margin-bottom:12px">${t("langc")}</b>${Object.keys(FL).map(l=>`<button class="lg ${S.lang===l?'on':''}" onclick="setLang('${l}')"><span>${FL[l][0]}</span>${FL[l][1]}<span class="r">${S.lang===l?'✓':''}</span></button>`).join("")}</div></div>`;
@@ -448,10 +469,78 @@ async function payWith(){
   if(!PAYMENT_LIVE||!API_URL){api("/pay",{provider:UI.pm,picks:S.picks});alertx(t("paysoon"));return}
   const r=await api("/pay",{provider:UI.pm,picks:S.picks});if(r&&r.url){UI.flow=5;render();openUrl(r.url)}else alertx(t("paysoon"))}
 async function checkPay(){const r=await api("/status",{});if(r&&r.paid){S.stage=5;save();UI.flow=6;render()}}
+const CVT={
+uz:{card:"Mening CV'im",cards:"Inglizcha CV — PDF botga keladi",back:"← Men",h:"CV tayyorlash",hs:"Inglizcha to'ldiring. Tayyor CV PDF ko'rinishida botga yuboriladi.",
+ per:"Shaxsiy ma'lumotlar",name:"Ism va familiya (lotincha)",title:"Lavozim (masalan: Safety Specialist)",phone:"Telefon",email:"Email",city:"Shahar",li:"LinkedIn (ixtiyoriy)",
+ sum:"Qisqacha o'zingiz haqingizda",auto:"✨ Avtomatik yozish",exp:"Ish tajribasi",role:"Lavozim",comp:"Kompaniya",place:"Shahar",start:"Boshlagan (Mar 2024)",end:"Tugagan (Present)",bul:"Vazifalar va natijalar (har biri yangi qatordan)",
+ add:"+ Qo'shish",del:"O'chirish",edu:"Ta'lim",school:"O'quv yurti",deg:"Daraja / yo'nalish",sk:"Ko'nikmalar",skadd:"Boshqa ko'nikma",lang:"Tillar",lvl:"Daraja",cert:"Kurslar va sertifikatlar (har biri yangi qatordan)",
+ save:"Saqlash",send:"📄 PDF tayyorlash va botga yuborish",saved:"Saqlandi",sent:"CV botga yuborildi! Telegram'dagi chatni oching.",req:"Ism va telefon (yoki email) majburiy",err:"Xatolik. Qayta urinib ko'ring",tg:"CV faqat Telegram ichida ishlaydi",lock:"CV bo'limi to'lovdan keyin ochiladi",load:"Yuklanmoqda…",last:"Oxirgi yuborilgan:"},
+ru:{card:"Моё резюме",cards:"Резюме на английском — PDF придёт в бот",back:"← Я",h:"Резюме (CV)",hs:"Заполните на английском. Готовое CV придёт в бот в PDF.",
+ per:"Личные данные",name:"Имя и фамилия (латиницей)",title:"Должность (например: Safety Specialist)",phone:"Телефон",email:"Email",city:"Город",li:"LinkedIn (необязательно)",
+ sum:"Коротко о себе",auto:"✨ Написать автоматически",exp:"Опыт работы",role:"Должность",comp:"Компания",place:"Город",start:"Начало (Mar 2024)",end:"Конец (Present)",bul:"Обязанности и результаты (каждое с новой строки)",
+ add:"+ Добавить",del:"Удалить",edu:"Образование",school:"Учебное заведение",deg:"Степень / направление",sk:"Навыки",skadd:"Другой навык",lang:"Языки",lvl:"Уровень",cert:"Курсы и сертификаты (каждый с новой строки)",
+ save:"Сохранить",send:"📄 Создать PDF и отправить в бот",saved:"Сохранено",sent:"CV отправлено в бот! Откройте чат в Telegram.",req:"Имя и телефон (или email) обязательны",err:"Ошибка. Попробуйте снова",tg:"CV работает только внутри Telegram",lock:"Раздел CV откроется после оплаты",load:"Загрузка…",last:"Последняя отправка:"},
+en:{card:"My CV",cards:"English CV — PDF sent to the bot",back:"← Me",h:"Build your CV",hs:"Fill it in English. The finished CV is sent to the bot as a PDF.",
+ per:"Personal details",name:"Full name (Latin letters)",title:"Job title (e.g. Safety Specialist)",phone:"Phone",email:"Email",city:"City",li:"LinkedIn (optional)",
+ sum:"Professional summary",auto:"✨ Write for me",exp:"Work experience",role:"Job title",comp:"Company",place:"City",start:"Start (Mar 2024)",end:"End (Present)",bul:"Duties and results (one per line)",
+ add:"+ Add",del:"Remove",edu:"Education",school:"School / university",deg:"Degree / field",sk:"Skills",skadd:"Other skill",lang:"Languages",lvl:"Level",cert:"Courses and certificates (one per line)",
+ save:"Save",send:"📄 Create PDF and send to the bot",saved:"Saved",sent:"CV sent to the bot! Open the chat in Telegram.",req:"Name and phone (or email) are required",err:"Error. Please try again",tg:"CV works only inside Telegram",lock:"The CV section opens after payment",load:"Loading…",last:"Last sent:"}};
+const ct=k=>(CVT[S.lang]||CVT.uz)[k]||CVT.en[k]||k;
+const SKS={dispatch:["DAT load board","Truckstop","Rate negotiation","Broker communication","Route planning","RPM calculation"],
+ update:["Load tracking","ETA updates","Check calls","Broker updates","Rate confirmation review"],
+ safety:["Hours of Service (HOS)","ELD monitoring","DOT inspections","CSA scores","Driver qualification files","Drug & alcohol testing"],
+ fleet:["Preventive maintenance","Repair coordination","Fleet tracking","Vendor management","Cost control"],
+ eld:["ELD systems (Samsara, Motive)","HOS log editing","Driver support","Unassigned driving review"],
+ accounting:["Invoicing","Factoring","QuickBooks","Accounts receivable","Driver settlements","BOL / POD review"],
+ recruiting:["Driver sourcing","Phone screening","CDL job boards","Driver onboarding","MVR & PSP review"],
+ sales:["Lead generation","Cold calling","CRM","Shipper outreach"],
+ _:["Microsoft Excel","Google Sheets","English communication","Customer service","Multitasking","Night shift (US hours)"]};
+async function openCV(){UI.cvf=1;UI.cvmsg="";if(!UI.cvd){UI.cvd=null;render();
+  const r=API_URL?await api("/cv",{op:"get"}):null;
+  if(!r||r.error){UI.cvd=JSON.parse(JSON.stringify(S.cv||{name:"",title:"",phone:"",email:"",city:"Tashkent, Uzbekistan",linkedin:"",summary:"",exp:[],edu:[],skills:[],langs:[{name:"English",level:""}],certs:[]}));UI.cvmsg=!r||r.error==="bad initData"?ct("tg"):ct("err")}
+  else{UI.cvd=r.data;UI.cvsent=r.sent_at}}render();scrollTo(0,0)}
+function cvSet(path,v){let o=UI.cvd;const ks=path.split(".");for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=v;S.cv=UI.cvd;save()}
+function cvAdd(k){const d=UI.cvd;d[k]=d[k]||[];d[k].push(k==="exp"?{role:"",company:"",place:"",start:"",end:"",bullets:[]}:k==="edu"?{school:"",degree:"",start:"",end:""}:{name:"",level:""});render()}
+function cvDel(k,i){UI.cvd[k].splice(i,1);render()}
+function cvSk(x){const l=UI.cvd.skills=UI.cvd.skills||[],i=l.indexOf(x);if(i>=0)l.splice(i,1);else if(l.length<20)l.push(x);S.cv=UI.cvd;save();render()}
+function cvSkAdd(){const el=document.getElementById("cvsk");const v=(el&&el.value||"").trim();if(v&&!(UI.cvd.skills||[]).includes(v))cvSk(v)}
+function cvAuto(){const d=UI.cvd,eng=(d.langs||[]).find(l=>/english/i.test(l.name)),sk=(d.skills||[]).slice(0,3).join(", ");
+  d.summary=`Motivated ${d.title||"logistics"} candidate with solid knowledge of US trucking operations${sk?` and hands-on skills in ${sk}`:""}. Trained through Interview Hub interview preparation courses. Reliable, detail-oriented and ready to work US business hours${eng&&eng.level?` in English (${eng.level})`:""}.`;
+  S.cv=d;save();render()}
+async function cvSubmit(op){const d=UI.cvd;if(op==="send"&&(!d.name||!(d.phone||d.email))){UI.cvmsg=ct("req");render();return}
+  UI.cvbusy=op;UI.cvmsg="";render();const r=API_URL?await api("/cv",{op,data:d}):null;UI.cvbusy=null;
+  if(r&&r.ok){UI.cvmsg=op==="send"?ct("sent"):ct("saved");if(op==="send")UI.cvsent=new Date().toISOString();try{tg.HapticFeedback.notificationOccurred("success")}catch(e){}}
+  else UI.cvmsg=!r||r.error==="bad initData"?ct("tg"):r.error==="locked"?ct("lock"):r.error==="required"?ct("req"):ct("err");render()}
+function cvIn(path,label,val,ph,type){return `<label class="cvl"><span>${label}</span><input ${type?`type="${type}"`:""} value="${esc(val||"")}" placeholder="${esc(ph||"")}" oninput="cvSet('${path}',this.value)"></label>`}
+function cvForm(){const d=UI.cvd;let h=`<a class="back" onclick="UI.cvf=0;render()">${ct("back")}</a><h1>${ct("h")}</h1><div class="hint" style="margin-bottom:12px">${ct("hs")}</div>`;
+  if(!d)return h+`<div class="card c hint">${ct("load")}</div>`;
+  const okm=UI.cvmsg===ct("saved")||UI.cvmsg===ct("sent");const msg=UI.cvmsg?`<div class="cvmsg${okm?"":" bad"}">${esc(UI.cvmsg)}</div>`:"";
+  h+=msg+`<section class="cvs"><h3>${ct("per")}</h3>${cvIn("name",ct("name"),d.name,"Aziz Karimov")}${cvIn("title",ct("title"),d.title,"Safety Specialist")}
+   <div class="cv2">${cvIn("phone",ct("phone"),d.phone,"+998 90 123 45 67","tel")}${cvIn("email",ct("email"),d.email,"name@gmail.com","email")}</div>
+   <div class="cv2">${cvIn("city",ct("city"),d.city,"Tashkent, Uzbekistan")}${cvIn("linkedin",ct("li"),d.linkedin,"linkedin.com/in/...")}</div></section>`;
+  h+=`<section class="cvs"><h3>${ct("sum")}</h3><textarea rows="4" oninput="cvSet('summary',this.value)" placeholder="Motivated dispatcher with...">${esc(d.summary||"")}</textarea><button class="cvb" onclick="cvAuto()">${ct("auto")}</button></section>`;
+  h+=`<section class="cvs"><h3>${ct("exp")}</h3>`+(d.exp||[]).map((e,i)=>`<div class="cve">${cvIn(`exp.${i}.role`,ct("role"),e.role,"Logistics Assistant")}${cvIn(`exp.${i}.company`,ct("comp"),e.company,"UzTrans Group")}
+   <div class="cv2">${cvIn(`exp.${i}.start`,ct("start"),e.start,"Mar 2024")}${cvIn(`exp.${i}.end`,ct("end"),e.end,"Present")}</div>${cvIn(`exp.${i}.place`,ct("place"),e.place,"Tashkent")}
+   <label class="cvl"><span>${ct("bul")}</span><textarea rows="3" oninput="cvSet('exp.${i}.bullets',this.value.split('\\n'))" placeholder="Tracked 40+ daily shipments">${esc((e.bullets||[]).join("\n"))}</textarea></label>
+   <button class="cvx" onclick="cvDel('exp',${i})">${ct("del")}</button></div>`).join("")+((d.exp||[]).length<4?`<button class="cvb" onclick="cvAdd('exp')">${ct("add")}</button>`:"")+`</section>`;
+  h+=`<section class="cvs"><h3>${ct("edu")}</h3>`+(d.edu||[]).map((e,i)=>`<div class="cve">${cvIn(`edu.${i}.school`,ct("school"),e.school,"Tashkent State University of Economics")}${cvIn(`edu.${i}.degree`,ct("deg"),e.degree,"Bachelor of Logistics")}
+   <div class="cv2">${cvIn(`edu.${i}.start`,ct("start"),e.start,"2018")}${cvIn(`edu.${i}.end`,ct("end"),e.end,"2022")}</div><button class="cvx" onclick="cvDel('edu',${i})">${ct("del")}</button></div>`).join("")+((d.edu||[]).length<3?`<button class="cvb" onclick="cvAdd('edu')">${ct("add")}</button>`:"")+`</section>`;
+  const sug=[...new Set([...(S.picks||[]).flatMap(k=>SKS[k]||[]),...SKS._,...(d.skills||[])])];
+  h+=`<section class="cvs"><h3>${ct("sk")}</h3><div class="sks">${sug.map(x=>`<button class="sk${(d.skills||[]).includes(x)?" on":""}" onclick="cvSk(${esc(JSON.stringify(x))})">${esc(x)}</button>`).join("")}</div>
+   <div class="cvrow"><input id="cvsk" placeholder="${ct("skadd")}" onkeydown="if(event.key==='Enter')cvSkAdd()"><button class="cvb sm" onclick="cvSkAdd()">+</button></div></section>`;
+  h+=`<section class="cvs"><h3>${ct("lang")}</h3>`+(d.langs||[]).map((l,i)=>`<div class="cvrow">${`<input value="${esc(l.name)}" placeholder="English" oninput="cvSet('langs.${i}.name',this.value)">`}<input value="${esc(l.level)}" placeholder="${ct("lvl")}: B2 / Fluent" oninput="cvSet('langs.${i}.level',this.value)"><button class="cvx sm" onclick="cvDel('langs',${i})">✕</button></div>`).join("")+((d.langs||[]).length<5?`<button class="cvb" onclick="cvAdd('langs')">${ct("add")}</button>`:"")+`</section>`;
+  h+=`<section class="cvs"><h3>${ct("cert")}</h3><textarea rows="3" oninput="cvSet('certs',this.value.split('\\n'))">${esc((d.certs||[]).join("\n"))}</textarea></section>`;
+  h+=msg+`<button class="btn" ${UI.cvbusy?"disabled":""} onclick="cvSubmit('send')">${UI.cvbusy==="send"?"…":ct("send")}</button><button class="btn g" ${UI.cvbusy?"disabled":""} onclick="cvSubmit('save')">${UI.cvbusy==="save"?"…":ct("save")}</button>`;
+  if(UI.cvsent)h+=`<div class="hint c" style="margin-top:10px;font-size:12px">${ct("last")} ${new Date(UI.cvsent).toLocaleString()}</div>`;
+  return h}
+function cvCard(){return `<button class="cvc" onclick="openCV()"><span class="cvi">📄</span><div style="flex:1"><b>${ct("card")}</b><small>${ct("cards")}</small></div><span class="gt">›</span></button>`}
 function meTab(){
+  if(UI.cvf)return cvForm();
+  if(S.cvOK&&S.stage<5){const sett=`<h2 style="font-size:14px;color:#cfcfd6">${t("sett")}</h2><div class="card"><button class="st" style="width:100%" onclick="UI.sheet='lang';render()"><span>${t("lang")}</span><span class="hint">${FL[S.lang][1]} ›</span></button></div>`;
+    return `<h1>${t("me")}</h1>${cvCard()}${sett}`}
   const sett=`<h2 style="font-size:14px;color:#cfcfd6">${t("sett")}</h2><div class="card"><button class="st" style="width:100%" onclick="UI.sheet='lang';render()"><span>${t("lang")}</span><span class="hint">${FL[S.lang][1]} ›</span></button></div>`;
   if(S.stage>=5){const row=(a,b,c)=>`<div class="st"><span>${a}</span><span class="tag ${c||''}">${b}</span></div>`;
-    return `<h1>${t("me")}</h1><div class="card"><b style="font-size:13px">${t("steps")}</b>${row(t("sp"),t("spd"),"ok")}${row(t("scv"),t("scvd"),"am")}${row(t("scall"),t("scalld"),"am")}${row(t("sint"),t("sintd"))}</div>
+    return `<h1>${t("me")}</h1>${cvCard()}<div class="card"><b style="font-size:13px">${t("steps")}</b>${row(t("sp"),t("spd"),"ok")}${row(t("scv"),t("scvd"),"am")}${row(t("scall"),t("scalld"),"am")}${row(t("sint"),t("sintd"))}</div>
     <h2 style="font-size:14px;color:#cfcfd6">${t("myint")}</h2>`+S.picks.map((k,i)=>`<div class="card" style="display:flex;gap:12px;align-items:center"><span class="n">${i+1}</span><div style="flex:1"><b style="font-size:14px">${pn(k)}</b><br><small class="hint">${t("wait")}</small></div><span class="tag">…</span></div>`).join("")+sett}
   const fk=[1,2,3].map(i=>`<div class="card" style="display:flex;gap:12px;align-items:center"><span class="n">${i}</span><div style="flex:1"><b style="font-size:14px">${t("nm")}</b><br><small class="hint">${t("nmp")}</small><div style="height:8px;background:#333;border-radius:4px;margin-top:8px"></div></div><span class="tag am">…</span></div>`).join("");
   return `<h1>${t("me")}</h1><h2 style="font-size:14px;color:#cfcfd6;margin-top:4px">${t("myint")}</h2><div class="blur">${fk}</div>${sett}
@@ -589,6 +678,7 @@ if(API_URL&&!DEMO&&tg&&tg.initData&&!sessionStorage.getItem("ihdiag")){try{sessi
   __ihErr("boot-ok","diag",JSON.stringify({p:tg.platform,v:tg.version,coarse:matchMedia("(pointer:coarse)").matches,hover:matchMedia("(hover:none)").matches,w:innerWidth,h:innerHeight}))}
 if(API_URL&&!DEMO){sync();hb();setInterval(hb,30000);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")hb()});
-  if(S.stage<5)api("/status",{}).then(r=>{if(r&&r.paid){S.stage=5;save();render()}})}
+  api("/status",{}).then(r=>{if(!r)return;let ch=false;if(r.paid&&S.stage<5){S.stage=5;ch=true}
+    if(typeof r.cv==="boolean"&&!!S.cvOK!==r.cv){S.cvOK=r.cv;ch=true}if(ch){save();render()}})}
 render();
 </script></body></html>

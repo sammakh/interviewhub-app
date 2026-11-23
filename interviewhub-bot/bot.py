@@ -324,6 +324,18 @@ async def apply_decision(bot, uid, new):
     return True
 
 
+async def notify_cv_open(bot, uid):
+    try:
+        await bot.send_message(
+            uid,
+            "📄 CV bo'limi ochildi!\nIlovada «Men» → «CV» bo'limiga kirib, ma'lumotlaringizni to'ldiring. "
+            "Tayyor bo'lgach, inglizcha CV PDF ko'rinishida shu botga keladi.",
+            reply_markup=app_kb(),
+        )
+    except Exception as ex:
+        log.warning("CV xabari yuborilmadi (%s): %s", uid, ex)
+
+
 async def notify_paid(bot, uid):
     try:
         await bot.send_message(
@@ -579,6 +591,7 @@ async def main():
         bot=bot, db=db, token=BOT_TOKEN,
         on_paid=lambda uid: notify_paid(bot, uid),
         on_decide=lambda uid, new: apply_decision(bot, uid, new),
+        on_cv_open=lambda uid: notify_cv_open(bot, uid),
     )
     log.info("Bot ishga tushdi")
     await dp.start_polling(bot)
