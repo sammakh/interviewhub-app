@@ -104,6 +104,10 @@ def init_tables(db):
                 id INTEGER PRIMARY KEY AUTOINCREMENT, tg_id INTEGER, position TEXT,
                 score INTEGER, passed INTEGER, at TEXT);
             CREATE INDEX IF NOT EXISTS ix_attempts_user ON test_attempts (tg_id);
+            CREATE TABLE IF NOT EXISTS offer_acceptances (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, tg_id INTEGER, at TEXT, ver TEXT, hash TEXT, read_pct INTEGER,
+                lang TEXT, picks TEXT, amount INTEGER, promo TEXT, ip TEXT, ua TEXT);
+            CREATE INDEX IF NOT EXISTS ix_offer_user ON offer_acceptances (tg_id);
             CREATE TABLE IF NOT EXISTS cv (
                 tg_id INTEGER PRIMARY KEY, data TEXT, updated_at TEXT, sent_at TEXT);
             CREATE TABLE IF NOT EXISTS reel_likes (
@@ -528,7 +532,21 @@ async def api_accept(request):
         ensure_state(con, user)
         if picks:
             store_picks(con, user["id"], picks)
-        con.execute("UPDATE app_state SET accepted_at=? WHERE tg_id=?", (now_iso(), user["id"]))
+        now = now_iso()
+        con.execute("UPDATE app_state SET accepted_at=? WHERE tg_id=?", (now, user["id"]))
+        # Aksept isboti: kim, qachon, qaysi oferta tahririga (matn hash'i bilan), qaysi shartlarda rozi bo'ldi
+        st = con.execute("SELECT picks, amount FROM app_state WHERE tg_id=?", (user["id"],)).fetchone()
+        ver = str(body.get("ver") or "")[:20]
+        hsh = str(body.get("hash") or "")
+        hsh = hsh if re.fullmatch(r"[0-9a-f]{64}", hsh) else ""
+        rd = body.get("read")
+        rd = rd if isinstance(rd, int) and 0 <= rd <= 100 else None
+        ip = request.headers.get("X-Forwarded-For", request.remote or "").split(",")[0].strip()[:64]
+        con.execute(
+            "INSERT INTO offer_acceptances (tg_id, at, ver, hash, read_pct, lang, picks, amount, promo, ip, ua) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            (user["id"], now, ver, hsh, rd, str(body.get("lang") or "")[:5], st["picks"] if st else "[]",
+             st["amount"] if st else 0, str(body.get("promo") or "")[:20], ip, request.headers.get("User-Agent", "")[:200]))
         con.commit()
     return json_resp({"ok": True})
 
@@ -819,6 +837,11 @@ async def admin_user(request):
                 ("Summa", f"<b>{money(s.get('amount'))}</b>"),
                 ("To'lov holati", tag(PAY_LABEL, pay) if PAYMENTS_ON or pay != "none"
                  else "<span class='tag'>Click/Payme hali ulanmagan</span>")]
+        with closing(request.app["db"]()) as con2:
+            oa = con2.execute("SELECT * FROM offer_acceptances WHERE tg_id=? ORDER BY id DESC LIMIT 1", (uid,)).fetchone()
+        if oa:
+            rows.append(("Oferta qabul qilingan", f"{fmt_dt(oa['at'])} · tahrir {esc(oa['ver'] or '—')}"
+                         f"<br><small>o'qildi {oa['read_pct'] if oa['read_pct'] is not None else '—'}% · hash {esc((oa['hash'] or '—')[:12])}… · IP {esc(oa['ip'] or '—')}</small>"))
         if s.get("promo_code"):
             rows.insert(1, ("Promokod", f"<b>{esc(s['promo_code'])}</b> −{s.get('promo_pct') or 0}% "
                                         f"<small>(chegirmasiz {money(s.get('base_amount'))})</small>"))
@@ -962,7 +985,7 @@ async def admin_export(request):
     buf = io.StringIO()
     w = csv.writer(buf)
     w.writerow(["tg_id", "ism", "username", "telefon", "yosh", "ingliz", "tajriba", "tungi_smena", "oylik_usd",
-                "screening", "pozitsiyalar", "summa_som", "promokod", "tolov", "tolov_tasdiqlangan", "ilovada_daqiqa",
+                "screening", "pozitsiyalar", "summa_som", "promokod", "oferta_qabul", "tolov", "tolov_tasdiqlangan", "ilovada_daqiqa",
                 "kirishlar", "darslar_foiz", "testlar", "royxat_sanasi", "oxirgi_faollik"])
     for p in people:
         u, s = p["u"], p["s"]
@@ -970,7 +993,7 @@ async def admin_export(request):
             p["uid"], p["name"], p["username"] or "", u.get("phone", ""), u.get("age", ""), u.get("level", ""),
             u.get("exp", ""), u.get("shift", ""), u.get("salary_usd", ""), p["screen"] or "",
             ", ".join(PN.get(k, k) for k in p["picks"]), s.get("amount") or "",
-            f"{s['promo_code']} -{s.get('promo_pct')}%" if s.get("promo_code") else "", p["pay"], fmt_dt(s.get("paid_at")),
+            f"{s['promo_code']} -{s.get('promo_pct')}%" if s.get("promo_code") else "", fmt_dt(s.get("accepted_at")) if s.get("accepted_at") else "", p["pay"], fmt_dt(s.get("paid_at")),
             round((s.get("total_sec") or 0) / 60), s.get("sessions") or 0,
             "" if p["lesson_pct"] is None else p["lesson_pct"],
             "; ".join(f"{PN.get(k, k)} {v}/10" for k, v in p["best"].items()), fmt_dt(p["created"]),
