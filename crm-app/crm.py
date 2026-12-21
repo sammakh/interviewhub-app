@@ -16,6 +16,7 @@ Manager faqat o'ziga biriktirilgan nomzodlar bilan ishlaydi.
   GET  /health       Railway tekshiruvi uchun.
 """
 import asyncio
+import difflib
 import hashlib
 import hmac
 import json
@@ -25,7 +26,7 @@ import secrets
 import sqlite3
 import time
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from aiohttp import web
 
@@ -87,6 +88,9 @@ def init_tables(db):
             CREATE INDEX IF NOT EXISTS ix_crm_tasks_lead ON crm_tasks (lead_id);
             """
         )
+        cols = {r[1] for r in con.execute("PRAGMA table_info(crm_leads)")}
+        if "pending_owner" not in cols:  # jadvaldagi menejer ismi, u hali CRMda bo'lmasa
+            con.execute("ALTER TABLE crm_leads ADD COLUMN pending_owner TEXT DEFAULT ''")
         con.execute("DELETE FROM crm_sessions WHERE expires < ?", (time.time(),))
         con.commit()
 
@@ -377,6 +381,9 @@ async def api_register(request):
             role = inv["role"] if inv["role"] in ("admin", "manager") else "manager"
             uid = con.execute("INSERT INTO crm_users (name,login,pass_hash,role,created_at) VALUES (?,?,?,?,?)",
                               (name, login, hash_pw(pw), role, now_iso())).lastrowid
+            claimed = claim_pending(con, uid, name)
+            if claimed:
+                log.info("crm: %s ga jadvaldan %s ta lid biriktirildi", name, claimed)
         con.execute("UPDATE crm_invites SET used_at=? WHERE token_hash=?", (now_iso(), inv["token_hash"]))
         con.commit()
     resp = web.json_response({"ok": True})
@@ -404,7 +411,10 @@ async def api_data(request):
             tasks = [dict(r) | {"done": bool(r["done"])} for r in con.execute(f"SELECT * FROM crm_tasks WHERE lead_id IN ({ph})", ids)]
     for l in leads:
         l["timeline"] = events.get(l["id"], [])
-    return web.json_response({"me": public_user(u, full=True), "users": users, "leads": leads, "tasks": tasks})
+    out = {"me": public_user(u, full=True), "users": users, "leads": leads, "tasks": tasks}
+    if u["role"] == "admin":
+        out["pending"] = pending_summary(con_factory=request.app["crm_db"])
+    return web.json_response(out)
 
 
 def apply_fields(con, u, lead, d):
@@ -701,6 +711,169 @@ async def api_import(request):
     return web.json_response({"ok": True, "imported": n})
 
 
+# ---------------------------------------------------------------- Google Sheets jadvalidan import
+TZ_TASHKENT = timezone(timedelta(hours=5))
+# Jadvaldagi menejer ismi -> CRMdagi to'liq ismi qanday boshlanishi
+SHEET_ALIASES = {"basito": "Abdulbosit", "basit": "Abdulbosit"}
+SHEET_STATUS = {  # jadval statusi -> (bosqich, max_stage, rad sababi)
+    "yangi": ("new", 0, ""),
+    "javob bermadi": ("contacted", 1, ""),
+    "qayta qo'ng'iroq": ("contacted", 1, ""),
+    "qiziqdi": ("contacted", 1, ""),
+    "rad etdi": ("lost", 1, "Rad etdi"),
+    "mos emas": ("lost", 1, "Mos emas"),
+}
+SHEET_COLS = {  # ichki nom -> jadval sarlavhasi (kichik harflarda, boshlanishi)
+    "time": "kelgan vaqti", "name": "ism", "phone": "telefon (o'zi", "phone_auto": "telefon (avto",
+    "status": "status", "manager": "menejer", "last": "oxirgi aloqa", "next": "keyingi qadam",
+    "note": "izoh", "english": "ingliz tili", "ad": "reklama", "aud": "auditoriya", "camp": "kampaniya",
+}
+
+
+def norm_name(s):
+    return "".join(c for c in str(s or "").lower() if c.isalpha())
+
+
+def name_matches(sheet_name, user_name):
+    """Jadvaldagi ism (masalan 'Hamidillo') CRM foydalanuvchisi ismiga mos keladimi."""
+    a = norm_name(sheet_name)
+    if len(a) < 3:
+        return False
+    for tok in str(user_name or "").split():
+        b = norm_name(tok)
+        if b and norm_name(SHEET_ALIASES.get(b, "")) == a:  # "Basito" deb yozilgan bo'lsa ham
+            return True
+        if b and (a == b or difflib.SequenceMatcher(None, a, b).ratio() >= 0.8):
+            return True
+    return False
+
+
+def find_user_for(con, sheet_name):
+    hits = [r["id"] for r in con.execute("SELECT id, name FROM crm_users WHERE active=1") if name_matches(sheet_name, r["name"])]
+    return hits[0] if len(hits) == 1 else None
+
+
+def claim_pending(con, uid, user_name, sheet_name=None):
+    """Kutib turgan lidlarni foydalanuvchiga o'tkazadi. sheet_name berilmasa ism bo'yicha topadi."""
+    names = [r[0] for r in con.execute("SELECT DISTINCT pending_owner FROM crm_leads WHERE pending_owner<>''")]
+    take = [n for n in names if (n == sheet_name if sheet_name else name_matches(n, user_name))]
+    n = 0
+    for name in take:
+        ids = [r[0] for r in con.execute("SELECT id FROM crm_leads WHERE pending_owner=?", (name,))]
+        for lid in ids:
+            con.execute("UPDATE crm_leads SET owner_id=?, pending_owner='', updated_at=? WHERE id=?", (uid, now_iso(), lid))
+            add_event(con, lid, None, "stage", f"Mas'ul: {user_name} (jadvaldagi menejer: {name})")
+        n += len(ids)
+    return n
+
+
+def pending_summary(con_factory):
+    with closing(con_factory()) as con:
+        return [{"name": r[0], "count": r[1]} for r in con.execute(
+            "SELECT pending_owner, COUNT(*) FROM crm_leads WHERE pending_owner<>'' GROUP BY pending_owner ORDER BY 2 DESC")]
+
+
+def phone_key(s):
+    d = "".join(c for c in str(s or "") if c.isdigit())
+    return d[-9:] if len(d) >= 9 else ""
+
+
+def fmt_phone(s):
+    k = phone_key(s)
+    return f"+998 {k[:2]} {k[2:5]} {k[5:7]} {k[7:]}" if k else text(s, 40)
+
+
+def parse_sheet_time(s):
+    try:
+        dt = datetime.strptime(str(s).strip(), "%d.%m.%Y %H:%M").replace(tzinfo=TZ_TASHKENT)
+        return dt.astimezone(timezone.utc).isoformat(timespec="seconds")
+    except ValueError:
+        return now_iso()
+
+
+@need("admin")
+async def api_import_sheet(request):
+    """Google Sheets 'Lidlar' varag'idan CSV. Telefon bo'yicha takrorlar o'tkazib yuboriladi."""
+    d = await body(request)
+    rows = d.get("rows")
+    if not isinstance(rows, list) or len(rows) < 2 or not all(isinstance(r, list) for r in rows):
+        raise Bad("Jadval bo'sh yoki formati noto'g'ri")
+    if len(rows) > 20000:
+        raise Bad("Jadval juda katta")
+    head = [str(h).strip().lower() for h in rows[0]]
+    col = {}
+    for key, title in SHEET_COLS.items():
+        for i, h in enumerate(head):
+            if h.startswith(title) and i not in col.values():
+                col[key] = i
+                break
+    if "name" not in col or "phone" not in col:
+        raise Bad("Jadvalda 'Ism' va 'Telefon' ustunlari topilmadi. 'Lidlar' varag'ini CSV qilib yuklang.")
+    admin = request["user"]
+    res = {"added": 0, "duplicates": 0, "skipped": 0, "assigned": {}, "waiting": {}}
+    with closing(request.app["crm_db"]()) as con:
+        seen = {phone_key(r[0]) for r in con.execute("SELECT phone FROM crm_leads")} - {""}
+        owners = {}  # jadval ismi -> user id yoki None
+        for row in rows[1:]:
+            g = lambda k: str(row[col[k]]).strip() if k in col and col[k] < len(row) and row[col[k]] is not None else ""
+            name, key = text(g("name"), 120) or "Ismsiz", phone_key(g("phone")) or phone_key(g("phone_auto"))
+            if not key:
+                res["skipped"] += 1
+                continue
+            if key in seen:
+                res["duplicates"] += 1
+                continue
+            seen.add(key)
+            status = g("status")
+            stage, max_stage, reason = SHEET_STATUS.get(status.lower().replace("’", "'"), ("contacted", 1, ""))
+            mgr_raw = g("manager")
+            mgr = SHEET_ALIASES.get(norm_name(mgr_raw), mgr_raw)
+            owner_id, pending = admin["id"], ""
+            if mgr:
+                if mgr not in owners:
+                    owners[mgr] = find_user_for(con, mgr)
+                if owners[mgr]:
+                    owner_id = owners[mgr]
+                    res["assigned"][mgr] = res["assigned"].get(mgr, 0) + 1
+                else:
+                    pending = mgr
+                    res["waiting"][mgr] = res["waiting"].get(mgr, 0) + 1
+            eng = g("english").upper().replace(" ", "")
+            eng = "C1" if eng.startswith("C1") else eng if eng in ("A1", "A2", "B1", "B2", "C1", "C2") else ""
+            auto = g("phone_auto")
+            meta = [f"Jadvaldagi status: {status}" if status else "",
+                    f"Keyingi qadam: {g('next')}" if g("next") else "",
+                    f"Oxirgi aloqa: {g('last')}" if g("last") else "",
+                    f"Avto telefon: {fmt_phone(auto)}" if phone_key(auto) and phone_key(auto) != key else "",
+                    " · ".join(x for x in (f"Reklama {g('ad')}" if g("ad") else "", g("aud"), g("camp")) if x)]
+            meta = "\n".join(x for x in meta if x)
+            created = parse_sheet_time(g("time"))
+            vals = dict(owner_id=owner_id, created_by=admin["id"], name=name, phone=fmt_phone(g("phone")) if phone_key(g("phone")) else fmt_phone(auto),
+                        source="Instagram", english=eng, comment=text(g("note"), 2000), stage=stage, max_stage=max_stage,
+                        lost_reason=reason, stage_at=created, created_at=created, updated_at=now_iso(), pending_owner=pending)
+            lid = con.execute(f"INSERT INTO crm_leads ({','.join(vals)}) VALUES ({','.join('?' * len(vals))})", list(vals.values())).lastrowid
+            con.execute("INSERT INTO crm_events (lead_id,user_id,kind,text,at) VALUES (?,?,?,?,?)",
+                        (lid, None, "created", "Google Sheets jadvalidan import" + (f"\n{meta}" if meta else ""), created))
+            res["added"] += 1
+        con.commit()
+    log.info("crm: jadvaldan import: %s", res)
+    return web.json_response({"ok": True, **res})
+
+
+@need("admin")
+async def api_assign_pending(request):
+    """Kutib turgan jadval menejeri lidlarini qo'lda biriktirish (ism avtomatik mos kelmasa)."""
+    d = await body(request)
+    name = text(d.get("name"), 80)
+    with closing(request.app["crm_db"]()) as con:
+        u = con.execute("SELECT id, name FROM crm_users WHERE id=? AND active=1", (d.get("user_id"),)).fetchone()
+        if not u or not name:
+            raise Bad("Xodim topilmadi")
+        n = claim_pending(con, u["id"], u["name"], sheet_name=name)
+        con.commit()
+    return web.json_response({"ok": True, "assigned": n})
+
+
 # ---------------------------------------------------------------- ulash
 def setup_crm(app, db, setup_code):
     """Marshrutlarni ulaydi. setup_code: birinchi administrator ro'yxatdan o'tishi uchun maxfiy kod."""
@@ -731,3 +904,5 @@ def setup_crm(app, db, setup_code):
     r.add_post(r"/api/users/{id:\d+}", api_user_update)
     r.add_post(r"/api/users/{id:\d+}/reset", api_user_reset)
     r.add_post("/api/import", api_import)
+    r.add_post("/api/import-sheet", api_import_sheet)
+    r.add_post("/api/assign-pending", api_assign_pending)

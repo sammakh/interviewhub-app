@@ -189,6 +189,9 @@ dialog h3{font-weight:800}
 .card .nm{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
 .banner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 18px 0;padding:10px 14px;border-radius:14px;background:var(--warn-bg);color:var(--warn);font-weight:700;font-size:13px}
 tr.off td{opacity:.55}
+.av.sm.wait{background:var(--warn-bg);color:var(--warn)}
+.pend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.pend select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin-left:auto}
 td select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
 .acts{white-space:nowrap;text-align:right}
 </style>
@@ -223,11 +226,13 @@ td select{background:var(--panel2);border:1px solid var(--line);border-radius:10
   <h3 style="margin-top:0">Menyu</h3>
   <div style="display:flex;flex-direction:column;gap:8px">
     <button class="btn" data-act="csv">Nomzodlar CSV (Excel uchun)</button>
+    <button class="btn" data-act="sheet" data-admin>Google Sheets jadvalidan import (CSV)</button>
     <button class="btn" data-act="import" data-admin>Eski JSON zaxirani bazaga yuklash</button>
     <button class="btn danger" data-act="logout">Chiqish</button>
     <button class="btn" data-act="close">Yopish</button>
   </div>
   <input type="file" id="fileIn" accept=".json,application/json" hidden>
+  <input type="file" id="csvIn" accept=".csv,text/csv" hidden>
 </dialog>
 
 <dialog id="lostDlg" style="padding:20px;width:min(380px,92vw)">
@@ -525,6 +530,7 @@ function renderBody() {
 
 function ownerBadge(l) {
   if (!isAdmin()) return "";
+  if (l.pending_owner) return `<span class="av sm wait" title="Jadvaldagi menejer: ${esc(l.pending_owner)} (CRMga qo'shilishi kutilmoqda)">${esc(initials(l.pending_owner))}</span>`;
   const u = userOf(l.owner_id);
   return `<span class="av sm" title="Mas'ul: ${esc(u?.name || "—")}">${esc(initials(u?.name))}</span>`;
 }
@@ -593,7 +599,7 @@ function renderList() {
         <td>${l.positions.map(id => `<span class="tag">${esc(posName(id))}</span>`).join("")}</td>
         <td class="${l.paid_at ? "paid" : ""}">${l.amount ? money(l.amount) : ""}${l.paid_at ? " ✓" : ""}</td>
         <td><span class="pill" style="--c:${s.c}">${s.name}</span>${l.stage === "lost" ? `<div class="hint">${esc(l.lost_reason)}</div>` : ""}</td>
-        ${isAdmin() ? `<td>${esc(userOf(l.owner_id)?.name || "—")}</td>` : ""}
+        ${isAdmin() ? `<td>${l.pending_owner ? `<span class="hint">⏳ ${esc(l.pending_owner)}</span>` : esc(userOf(l.owner_id)?.name || "—")}</td>` : ""}
         <td>${t ? `<span class="due ${dueClass(t.due)}">${fmtDate(t.due)}</span><div class="hint">${esc(t.title)}</div>` : ""}</td>
         <td>${fmtDate(l.created_at, false)}</td>
       </tr>`;
@@ -714,12 +720,23 @@ function renderTeam() {
           <button class="btn sm ${u.active ? "danger" : ""}" data-active="${u.id}">${u.active ? "O'chirish" : "Faollashtirish"}</button>`}</td>
       </tr>`;
     }).join("")}</tbody></table>
+    ${(S.pending || []).length ? `<div class="sec"><h3>Jadvaldan kelgan, managerini kutayotgan lidlar</h3>
+      <p class="hint" style="margin:-4px 0 10px">Hozircha sizda turibdi. Manager CRMga ro'yxatdan o'tishi bilan avtomatik unga o'tadi. Ismi mos kelmay qolsa, shu yerdan qo'lda biriktiring.</p>
+      ${S.pending.map(p => `<div class="pend"><b>${esc(p.name)}</b> <span class="hint">${p.count} ta lid</span>
+        <select data-pmgr="${esc(p.name)}"><option value="">Xodimni tanlang...</option>${S.users.filter(u => u.active).map(u => `<option value="${u.id}">${esc(u.name)}</option>`).join("")}</select>
+        <button class="btn sm primary" data-passign="${esc(p.name)}">Biriktirish</button></div>`).join("")}</div>` : ""}
     <p class="hint" style="margin-top:12px">O'chirilgan xodim tizimga kira olmaydi, lekin uning nomzodlari saqlanib qoladi. Ularni boshqa managerga nomzod kartasidagi "Mas'ul" maydoni orqali o'tkazing.</p>`;
   $("#body").querySelectorAll("[data-role]").forEach(s => s.onchange = () => act(`users/${s.dataset.role}`, { role: s.value }, "Rol o'zgardi").catch(() => {}));
   $("#body").querySelectorAll("[data-active]").forEach(b => b.onclick = () => {
     const u = userOf(+b.dataset.active);
     if (u.active && !confirm(`${u.name} tizimga kira olmaydi. Davom etamizmi?`)) return;
     act(`users/${u.id}`, { active: !u.active }, u.active ? "Xodim o'chirildi" : "Xodim faollashtirildi").catch(() => {});
+  });
+  $("#body").querySelectorAll("[data-passign]").forEach(b => b.onclick = async () => {
+    const name = b.dataset.passign, sel = [...$("#body").querySelectorAll("[data-pmgr]")].find(x => x.dataset.pmgr === name);
+    if (!sel.value) { toast("Xodimni tanlang"); return; }
+    const r = await act("assign-pending", { name, user_id: +sel.value }).catch(() => null);
+    if (r) toast(`${r.assigned} ta lid biriktirildi`);
   });
   $("#body").querySelectorAll("[data-reset]").forEach(b => b.onclick = async () => {
     const u = userOf(+b.dataset.reset);
@@ -894,6 +911,7 @@ dlg.onclick = async e => {
   if (a === "close") dlg.close();
   if (a === "csv") exportCsv();
   if (a === "import") $("#fileIn").click();
+  if (a === "sheet") $("#csvIn").click();
   if (a === "logout") { dlg.close(); try { await api("logout", {}); } catch {} S = { me: null, users: [], leads: [], tasks: [] }; showAuth(); }
 };
 $("#fileIn").onchange = async e => {
@@ -906,6 +924,40 @@ $("#fileIn").onchange = async e => {
   } catch { toast("Fayl noto'g'ri formatda"); }
   e.target.value = "";
 };
+// Google Sheets: Fayl -> Yuklab olish -> CSV. Qo'shtirnoq, vergul va qator ichidagi yangi qatorlarni hisobga oladi.
+function parseCsv(t) {
+  t = t.replace(/^\ufeff/, "");
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) {
+      if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; }
+      else f += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && t[i + 1] === "\n") i++;
+      row.push(f); f = ""; if (row.some(x => x.trim())) rows.push(row); row = [];
+    } else f += c;
+  }
+  row.push(f); if (row.some(x => x.trim())) rows.push(row);
+  return rows;
+}
+$("#csvIn").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const rows = parseCsv(await f.text());
+  if (rows.length < 2) { toast("Fayl bo'sh"); return; }
+  if (!confirm(`Jadvalda ${rows.length - 1} ta qator. CRMda telefoni bor lidlar takror qo'shilmaydi. Import qilamizmi?`)) return;
+  try {
+    const r = await act("import-sheet", { rows });
+    dlg.close();
+    const list = o => Object.entries(o).map(([k, v]) => `${k}: ${v}`).join(", ");
+    alert(`Qo'shildi: ${r.added}\nAllaqachon bor (takror): ${r.duplicates}` + (r.skipped ? `\nTelefonsiz, o'tkazildi: ${r.skipped}` : "") +
+      (Object.keys(r.assigned).length ? `\n\nManagerlarga biriktirildi — ${list(r.assigned)}` : "") +
+      (Object.keys(r.waiting).length ? `\n\nCRMga qo'shilishini kutmoqda (hozircha sizda) — ${list(r.waiting)}.\nUlar ro'yxatdan o'tishi bilan lidlar avtomatik ularga o'tadi.` : ""));
+  } catch {}
+};
+
 // boshqa managerlar o'zgarishlarini ko'rish uchun har 30 soniyada yangilanadi
 setInterval(() => {
   if ($("#app").hidden || document.hidden || openId === "new" || document.querySelector("dialog[open]")) return;
