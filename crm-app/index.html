@@ -261,16 +261,19 @@ td select{background:var(--panel2);border:1px solid var(--line);border-radius:10
 /* ---------- Sozlamalar ---------- */
 const STAGES = [
   { id: "new",       name: "Yangi lid",         c: "#7a7a86" },
-  { id: "contacted", name: "Bog'lanildi",       c: "#4FA3FF" },
+  { id: "noanswer",  name: "Недозвон",          c: "#FF6B6C", side: true },
+  { id: "later",     name: "Позже",             c: "#4FA3FF", side: true },
+  { id: "thinking",  name: "Думает",            c: "#2DD4BF" },
   { id: "screening", name: "Skrining",          c: "#A78BFA" },
+  { id: "push",      name: "Дожим",             c: "#FB7C3C" },
   { id: "payment",   name: "To'lov kutilmoqda", c: "#F5A524" },
-  { id: "study",     name: "O'qishda",          c: "#FF6B6C" },
   { id: "interview", name: "Intervyu",          c: "#E879F9" },
   { id: "hired",     name: "Ishga joylashdi",   c: "#3DDC97" },
   { id: "lost",      name: "Rad etildi",        c: "#5a5a64" },
 ];
+// side: voronkada "o'tilgan qadam" emas, vaqtincha holat (statistikada va kartada yo'l sifatida sanalmaydi)
 const FLOW = STAGES.filter(s => s.id !== "lost");
-const PAID_FROM = FLOW.findIndex(s => s.id === "study");
+const PAID_FROM = FLOW.findIndex(s => s.id === "interview");
 
 // Ilova (index.html PRICES) va web.py bilan bir xil. Chegirma yo'q: summa oddiy qo'shiladi.
 const POSITIONS = [
@@ -663,7 +666,7 @@ function renderStats() {
   const pipeline = base.filter(l => !l.paid_at && l.stage !== "lost").reduce((a, l) => a + (l.amount || 0), 0);
   const overdue = S.tasks.filter(t => ids.has(t.lead_id) && !t.done && new Date(t.due) < new Date()).length;
 
-  const funnel = FLOW.map((s, i) => ({ k: s.name, v: reached(i), c: s.c }));
+  const funnel = FLOW.map((s, i) => ({ k: s.name, v: reached(i), c: s.c, side: s.side })).filter(r => !r.side);
   const bySrc = SOURCES.map(src => { const g = cohort.filter(l => l.source === src); return { k: src, v: g.length, paid: g.filter(l => l.paid_at).length }; }).filter(r => r.v).sort((a, b) => b.v - a.v);
   const revSrc = SOURCES.map(src => ({ k: src, v: paidIn.filter(l => l.source === src).reduce((a, l) => a + l.amount, 0) })).filter(r => r.v).sort((a, b) => b.v - a.v);
   const byPos = POSITIONS.map(p => ({ k: p.name, v: cohort.filter(l => l.positions.includes(p.id)).length, paid: cohort.filter(l => l.paid_at && l.positions.includes(p.id)).length })).filter(r => r.v).sort((a, b) => b.v - a.v);
@@ -780,7 +783,7 @@ function openLead(id, refresh = false) {
       ${!isNew && isAdmin() ? `<button class="btn sm danger" id="dDel">O'chirish</button>` : ""}
       <button class="btn sm" id="dClose">✕</button></div>
     <div class="dr-b">
-      ${isNew ? "" : `<div class="stages">${STAGES.map(s => `<button data-st="${s.id}" style="--c:${s.c}" class="${l.stage === s.id || (l.stage !== "lost" && s.id !== "lost" && flowIdx(s.id) <= flowIdx(l.stage)) ? "on" : ""}">${s.name}</button>`).join("")}</div>
+      ${isNew ? "" : `<div class="stages">${STAGES.map(s => `<button data-st="${s.id}" style="--c:${s.c}" class="${l.stage === s.id || (l.stage !== "lost" && s.id !== "lost" && !s.side && flowIdx(s.id) <= flowIdx(l.stage)) ? "on" : ""}">${s.name}</button>`).join("")}</div>
       ${l.stage === "lost" ? `<div class="hint" style="margin:-8px 0 12px;color:var(--bad)">Sabab: ${esc(l.lost_reason)}</div>` : ""}`}
       <div class="grid2">
         <div class="fld full"><label>Ism familiya *</label><input id="f_name" value="${esc(l.name)}" placeholder="Masalan: Aziz Karimov"></div>

@@ -39,11 +39,12 @@ SESSION_TTL = 30 * 86400
 INVITE_TTL = 7 * 86400
 PBKDF2_ITER = 240_000
 
-FLOW = ["new", "contacted", "screening", "payment", "study", "interview", "hired"]
+FLOW = ["new", "noanswer", "later", "thinking", "screening", "push", "payment", "interview", "hired"]
 STAGES = FLOW + ["lost"]
-STAGE_NAME = {"new": "Yangi lid", "contacted": "Bog'lanildi", "screening": "Skrining", "payment": "To'lov kutilmoqda",
-              "study": "O'qishda", "interview": "Intervyu", "hired": "Ishga joylashdi", "lost": "Rad etildi"}
-PAID_FROM = FLOW.index("study")  # shu bosqichdan boshlab to'langan hisoblanadi
+STAGE_NAME = {"new": "Yangi lid", "noanswer": "Недозвон", "later": "Позже", "thinking": "Думает",
+              "screening": "Skrining", "push": "Дожим", "payment": "To'lov kutilmoqda",
+              "interview": "Intervyu", "hired": "Ishga joylashdi", "lost": "Rad etildi"}
+PAID_FROM = FLOW.index("interview")  # shu bosqichdan boshlab to'langan hisoblanadi
 EVENT_KINDS = {"note", "call", "msg"}
 LEAD_TEXT = {"name": 120, "phone": 40, "tg": 60, "source": 60, "english": 10, "comment": 2000}
 
@@ -57,6 +58,48 @@ def money(n):
 
 
 # ---------------------------------------------------------------- baza
+OLD_FLOW = ["new", "contacted", "screening", "payment", "study", "interview", "hired"]  # 1-versiya bosqichlari
+OLD_STAGE = {"contacted": "later", "study": "interview"}  # olib tashlangan bosqich -> yangisi
+
+
+def upgrade_max(old_max):
+    """Eski max_stage indeksini yangi FLOW indeksiga o'giradi."""
+    i = min(max(int(old_max or 0), 0), len(OLD_FLOW) - 1)
+    # "contacted" -> 1: rad etilgan lid voronkada faqat "Yangi lid" gacha yetgan deb sanaladi
+    return 1 if i == 1 else FLOW.index(OLD_STAGE.get(OLD_FLOW[i], OLD_FLOW[i]))
+
+
+def migrate_stages(con):
+    """Bir martalik: "Bog'lanildi" va "O'qishda" o'rniga yangi bosqichlar. Avval bazadan nusxa olinadi."""
+    if con.execute("PRAGMA user_version").fetchone()[0] >= 1:
+        return
+    rows = con.execute("SELECT id, stage, max_stage FROM crm_leads").fetchall()
+    if rows:
+        path = next((r[2] for r in con.execute("PRAGMA database_list") if r[1] == "main"), "")
+        if path and not os.path.exists(path + ".bak-v0"):
+            con.execute("VACUUM INTO ?", (path + ".bak-v0",))
+    con.execute("BEGIN IMMEDIATE")
+    moved = {}
+    for lid, stage, old_max in rows:
+        to, new_max = stage, upgrade_max(old_max)
+        if stage == "contacted":  # aniq bo'limni jadvaldan kelgan status bo'yicha topamiz
+            ev = con.execute("SELECT text FROM crm_events WHERE lead_id=? AND kind='created' AND text LIKE '%Jadvaldagi status: %'", (lid,)).fetchone()
+            status = ev[0].split("Jadvaldagi status: ", 1)[1].split("\n")[0].strip().lower().replace("’", "'") if ev else ""
+            to = {"javob bermadi": "noanswer", "qiziqdi": "thinking"}.get(status, "later")
+        elif stage in OLD_STAGE:
+            to = OLD_STAGE[stage]
+        if to != "lost":
+            new_max = FLOW.index(to) if new_max == 1 else max(new_max, FLOW.index(to))
+        con.execute("UPDATE crm_leads SET stage=?, max_stage=? WHERE id=?", (to, new_max, lid))
+        if to != stage:
+            old_name = {"contacted": "Bog'lanildi", "study": "O'qishda"}[stage]
+            add_event(con, lid, None, "stage", f"{old_name} → {STAGE_NAME[to]} (voronka yangilandi)")
+            moved[to] = moved.get(to, 0) + 1
+    con.execute("PRAGMA user_version = 1")
+    con.commit()
+    log.info("crm: voronka yangilandi, ko'chirilgan lidlar: %s", moved)
+
+
 def init_tables(db):
     with closing(db()) as con:
         con.executescript(
@@ -93,6 +136,7 @@ def init_tables(db):
             con.execute("ALTER TABLE crm_leads ADD COLUMN pending_owner TEXT DEFAULT ''")
         con.execute("DELETE FROM crm_sessions WHERE expires < ?", (time.time(),))
         con.commit()
+        migrate_stages(con)
 
 
 def hash_pw(pw):
@@ -524,7 +568,7 @@ async def api_lead_pay(request):
                 add_event(con, lead["id"], u["id"], "pay", f"To'lov qabul qilindi: {money(lead['amount'])}")
                 lead["paid_at"] = now_iso()
             if lead["stage"] != "lost" and FLOW.index(lead["stage"]) < PAID_FROM:
-                set_stage(con, u, lead, "study")
+                set_stage(con, u, lead, "interview")
         elif lead["paid_at"]:
             con.execute("UPDATE crm_leads SET paid_at=NULL, updated_at=? WHERE id=?", (now_iso(), lead["id"]))
             add_event(con, lead["id"], u["id"], "pay", "To'lov bekor qilindi")
@@ -685,13 +729,14 @@ async def api_import(request):
         for l in leads:
             if not isinstance(l, dict) or not str(l.get("name", "")).strip():
                 continue
-            stage = l.get("stage") if l.get("stage") in STAGES else "new"
+            stage = OLD_STAGE.get(l.get("stage"), l.get("stage"))
+            stage = stage if stage in STAGES else "new"
             vals = dict(
                 owner_id=u["id"], created_by=u["id"], name=text(l.get("name"), 120), phone=text(l.get("phone"), 40),
                 tg=text(l.get("tg"), 60), source=text(l.get("source"), 60), english=text(l.get("english"), 10),
                 positions=json.dumps([ren.get(p, p) for p in (l.get("positions") or [])][:3]),
                 amount=int(l.get("amount") or 0), amount_manual=1 if l.get("amountManual") else 0,
-                comment=text(l.get("comment"), 2000), stage=stage, max_stage=int(l.get("maxStage") or 0),
+                comment=text(l.get("comment"), 2000), stage=stage, max_stage=max(upgrade_max(l.get("maxStage")), FLOW.index(stage) if stage in FLOW else 0),
                 lost_reason=text(l.get("lostReason"), 200), paid_at=l.get("paidAt"),
                 stage_at=l.get("stageAt") or now_iso(), created_at=l.get("createdAt") or now_iso(), updated_at=now_iso())
             lid = con.execute(f"INSERT INTO crm_leads ({','.join(vals)}) VALUES ({','.join('?' * len(vals))})",
@@ -717,9 +762,9 @@ TZ_TASHKENT = timezone(timedelta(hours=5))
 SHEET_ALIASES = {"basito": "Abdulbosit", "basit": "Abdulbosit"}
 SHEET_STATUS = {  # jadval statusi -> (bosqich, max_stage, rad sababi)
     "yangi": ("new", 0, ""),
-    "javob bermadi": ("contacted", 1, ""),
-    "qayta qo'ng'iroq": ("contacted", 1, ""),
-    "qiziqdi": ("contacted", 1, ""),
+    "javob bermadi": ("noanswer", FLOW.index("noanswer"), ""),
+    "qayta qo'ng'iroq": ("later", FLOW.index("later"), ""),
+    "qiziqdi": ("thinking", FLOW.index("thinking"), ""),
     "rad etdi": ("lost", 1, "Rad etdi"),
     "mos emas": ("lost", 1, "Mos emas"),
 }
@@ -825,7 +870,7 @@ async def api_import_sheet(request):
                 continue
             seen.add(key)
             status = g("status")
-            stage, max_stage, reason = SHEET_STATUS.get(status.lower().replace("’", "'"), ("contacted", 1, ""))
+            stage, max_stage, reason = SHEET_STATUS.get(status.lower().replace("’", "'"), ("later", FLOW.index("later"), ""))
             mgr_raw = g("manager")
             mgr = SHEET_ALIASES.get(norm_name(mgr_raw), mgr_raw)
             owner_id, pending = admin["id"], ""
@@ -849,7 +894,7 @@ async def api_import_sheet(request):
             meta = "\n".join(x for x in meta if x)
             created = parse_sheet_time(g("time"))
             vals = dict(owner_id=owner_id, created_by=admin["id"], name=name, phone=fmt_phone(g("phone")) if phone_key(g("phone")) else fmt_phone(auto),
-                        source="Instagram", english=eng, comment=text(g("note"), 2000), stage=stage, max_stage=max_stage,
+                        source="Instagram", english=eng, comment=text("\n".join(x for x in (f"Keyingi qadam: {g('next')}" if g("next") else "", g("note")) if x), 2000), stage=stage, max_stage=max_stage,
                         lost_reason=reason, stage_at=created, created_at=created, updated_at=now_iso(), pending_owner=pending)
             lid = con.execute(f"INSERT INTO crm_leads ({','.join(vals)}) VALUES ({','.join('?' * len(vals))})", list(vals.values())).lastrowid
             con.execute("INSERT INTO crm_events (lead_id,user_id,kind,text,at) VALUES (?,?,?,?,?)",
