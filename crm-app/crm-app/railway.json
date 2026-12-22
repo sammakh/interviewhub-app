@@ -1,9 +1,0 @@
-{
-  "$schema": "https://railway.com/railway.schema.json",
-  "deploy": {
-    "startCommand": "python server.py",
-    "healthcheckPath": "/health",
-    "numReplicas": 1,
-    "restartPolicyType": "ALWAYS"
-  }
-}
