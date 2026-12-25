@@ -1,7 +1,7 @@
 """Interview Hub: ro'yxatdan o'tkazuvchi Telegram bot (aiogram 3).
 
 Oqim: /start -> ism -> telefon (kontakt tugmasi) -> yosh -> ta'lim -> ingliz darajasi
-      -> tajriba -> smena -> oylik -> 1 daqiqalik video -> rozilik -> Mini App tugmasi.
+      -> tajriba -> smena -> oylik -> 1 daqiqalik video -> Mini App tugmasi.
 Sozlamalar config.env faylidan o'qiladi.
 """
 import asyncio
@@ -54,14 +54,6 @@ ADMIN_IDS = [int(x) for x in os.getenv("ADMIN_IDS", "").replace(" ", "").split("
 BANNER_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "banner.png")
 MIN_VIDEO_SEC = 20
 MAX_VIDEO_SEC = 180
-
-CONSENTS = [
-    "Ishga kirishga kafolat berilmasligini tushundim.",
-    "Xizmat 3 ta intervyu tashkil etish ekanini tushundim.",
-    "Ma'lumotlarim va intervyu natijam kompaniyalarga berilishiga roziman.",
-    "Natijam reklama maqsadida (video/fikr) ishlatilishiga roziman. (ixtiyoriy)",
-]
-REQUIRED_CONSENTS = 3  # birinchi 3 tasi majburiy, 4-chisi ixtiyoriy
 
 INTRO = (
     "<b>Interview Hub</b>ga xush kelibsiz!\n\n"
@@ -127,16 +119,6 @@ def ikb(rows):
     )
 
 
-def consent_kb(flags):
-    nums = [(("✅ " if f else "") + str(i + 1), f"c:{i}") for i, f in enumerate(flags)]
-    return ikb([nums, [("Tasdiqlash", "c:done")]])
-
-
-def consent_text(flags):
-    lines = [f"{'✅' if f else '▫️'} {i + 1}. {t}" for i, (f, t) in enumerate(zip(flags, CONSENTS))]
-    return "<b>Shartlar va rozilik</b>\nHar bir bandni raqami orqali belgilang:\n\n" + "\n".join(lines)
-
-
 def decision_kb(uid):
     return ikb([[("✅ O'tdi", f"dec:pass:{uid}"), ("❌ O'tmadi", f"dec:fail:{uid}")]])
 
@@ -149,7 +131,7 @@ def summary_text(r):
         f"Ism: {e(r['full_name'])}\nTelefon: {r['phone']}\nYosh: {r['age']}\n"
         f"Ta'lim/ish: {e(r['edu'])}\nIngliz: {r['level']}\nTajriba: {e(r['exp'])}\n"
         f"Tungi smena: {e(r['shift'])}\nOylik: ${r['salary_usd']}\n"
-        f"Telegram: {e(uname)}\nReklama roziligi: {'ha' if r['consent_marketing'] else 'yoq'}"
+        f"Telegram: {e(uname)}"
     )
 
 
@@ -171,7 +153,6 @@ class Reg(StatesGroup):
     shift = State()
     salary = State()
     video = State()
-    consent = State()
 
 
 router = Router()
@@ -482,11 +463,7 @@ async def reg_video(m: Message, state: FSMContext):
     if media.duration > MAX_VIDEO_SEC:
         await m.answer("Video juda uzun. 3 daqiqadan oshmasin, qayta yuboring.")
         return
-    await state.update_data(
-        video_file_id=media.file_id, video_kind=kind, video_msg_id=m.message_id, consent=[False] * len(CONSENTS)
-    )
-    await state.set_state(Reg.consent)
-    await m.answer(consent_text([False] * len(CONSENTS)), reply_markup=consent_kb([False] * len(CONSENTS)))
+    await finish_registration(m, state, media.file_id, kind)
 
 
 @router.message(Reg.video)
@@ -494,48 +471,29 @@ async def reg_video_wrong(m: Message):
     await m.answer("Iltimos, video yoki dumaloq video yuboring (matn qabul qilinmaydi).")
 
 
-@router.callback_query(Reg.consent, F.data.regexp(r"^c:\d$"))
-async def reg_consent_toggle(cb: CallbackQuery, state: FSMContext):
-    i = int(cb.data.split(":")[1])
-    flags = (await state.get_data())["consent"]
-    if i >= len(flags):
-        await cb.answer()
-        return
-    flags[i] = not flags[i]
-    await state.update_data(consent=flags)
-    await cb.answer()
-    await cb.message.edit_text(consent_text(flags), reply_markup=consent_kb(flags))
-
-
-@router.callback_query(Reg.consent, F.data == "c:done")
-async def reg_consent_done(cb: CallbackQuery, state: FSMContext):
+async def finish_registration(m: Message, state: FSMContext, video_file_id, video_kind):
     data = await state.get_data()
-    flags = data["consent"]
-    if not all(flags[:REQUIRED_CONSENTS]):
-        await cb.answer("Dastlabki 3 ta bandni belgilash majburiy.", show_alert=True)
-        return
-    await cb.answer()
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    u = cb.from_user
+    u = m.from_user
     rec = dict(
         tg_id=u.id, username=u.username, full_name=data["full_name"], phone=data["phone"],
         age=data["age"], edu=data["edu"], level=data["level"], exp=data["exp"], shift=data["shift"],
-        salary_usd=data["salary_usd"], video_file_id=data["video_file_id"], video_kind=data["video_kind"],
-        consent_marketing=int(flags[3]), consent_at=now, status="registered", created_at=now,
+        salary_usd=data["salary_usd"], video_file_id=video_file_id, video_kind=video_kind,
+        consent_marketing=0, consent_at=None,  # rozilik bosqichi botdan olib tashlangan
+        status="registered", created_at=now,
     )
     save_user(rec)
     await state.clear()
-    await cb.message.edit_reply_markup(reply_markup=None)
 
     # shu foydalanuvchi uchun menyu tugmasini Mini Appga almashtiramiz
     try:
-        await cb.bot.set_chat_menu_button(
+        await m.bot.set_chat_menu_button(
             chat_id=u.id, menu_button=MenuButtonWebApp(text="Open", web_app=WebAppInfo(url=WEBAPP_URL))
         )
     except Exception as e:
         log.warning("menu button o'rnatilmadi: %s", e)
 
-    await cb.bot.send_message(
+    await m.bot.send_message(
         u.id,
         "Ro'yxatdan o'tdingiz. Rahmat!\n\n"
         "Jamoamiz videongizni ko'rib chiqadi, natija shu botga yuboriladi. "
@@ -547,8 +505,8 @@ async def reg_consent_done(cb: CallbackQuery, state: FSMContext):
     summary = summary_text(rec)
     for aid in ADMIN_IDS:
         try:
-            await cb.bot.forward_message(aid, from_chat_id=u.id, message_id=data["video_msg_id"])
-            await cb.bot.send_message(aid, summary, reply_markup=decision_kb(u.id))
+            await m.bot.forward_message(aid, from_chat_id=u.id, message_id=m.message_id)
+            await m.bot.send_message(aid, summary, reply_markup=decision_kb(u.id))
         except Exception as ex:
             log.warning("adminga yuborilmadi (%s): %s", aid, ex)
 
