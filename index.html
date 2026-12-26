@@ -596,7 +596,7 @@ const RBASE={dispatch:69,update:70,safety:60,fleet:43,accounting:44,recruiting:7
 function rCount(k){return (UI.rc&&UI.rc[k]!=null?UI.rc[k]:RBASE[k])}
 function reels(){if(!UI.rl){UI.rl=1;loadReels()}
   return `<div class="rf" id="rf">`+REELS.map((k,i)=>{const liked=(S.rlk||[]).includes(k);
-  return `<section class="rv" data-k="${k}"><video src="reels/${k}.mp4" playsinline loop muted preload="${i<2?"auto":"metadata"}"></video>
+  return `<section class="rv" data-k="${k}"><video src="reels/${k}.mp4?v=2" playsinline loop muted preload="${i<2?"auto":"metadata"}"></video>
   <div class="rtap" onclick="rTap(event,'${k}')"></div><div class="rheart" id="rh-${k}">❤️</div>
   <div class="rsnd" id="rsnd-${k}">${UI.rmute===false?"🔊":"🔇"}</div>
   <div class="rside"><button class="rbtn${liked?" on":""}" id="rb-${k}" onclick="rLike('${k}')"><span class="rico">${liked?"❤️":"🤍"}</span><b id="rc-${k}">${rCount(k)}</b></button>
