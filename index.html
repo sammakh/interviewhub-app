@@ -591,18 +591,21 @@ function meTab(){
   const fk=[1,2,3].map(i=>`<div class="card" style="display:flex;gap:12px;align-items:center"><span class="n">${i}</span><div style="flex:1"><b style="font-size:14px">${t("nm")}</b><br><small class="hint">${t("nmp")}</small><div style="height:8px;background:#333;border-radius:4px;margin-top:8px"></div></div><span class="tag am">…</span></div>`).join("");
   return `<h1>${t("me")}</h1><h2 style="font-size:14px;color:#cfcfd6;margin-top:4px">${t("myint")}</h2><div class="blur">${fk}</div>${sett}
   <div class="lockcard"><div class="lkic">🔒</div><div class="lkt">${t("mylock")}</div><div class="lks">${t("mylocks")}</div><button class="btn lkb" onclick="${S.picks.length?"UI.flow=1;render()":"go('home')"}">${t("mygo")}</button></div>`}
-const REELS=["dispatch","update","safety","fleet","accounting","recruiting","eld","sales"];
-const RBASE={dispatch:69,update:70,safety:60,fleet:43,accounting:44,recruiting:75,eld:66,sales:42};
+// "_card" — birinchi seriya (kartochkali) videolar. Ro'yxat serverdagi REELS bilan bir xil bo'lishi kerak.
+const REELS=["dispatch","update","safety","fleet","accounting","recruiting","eld","sales","dispatch_card","update_card","safety_card","fleet_card","accounting_card","recruiting_card","eld_card","sales_card"];
+const rPos=k=>k.replace("_card","");
+const RBASE={dispatch:69,update:70,safety:60,fleet:43,accounting:44,recruiting:75,eld:66,sales:42,
+  dispatch_card:80,update_card:59,safety_card:67,fleet_card:78,accounting_card:73,recruiting_card:63,eld_card:45,sales_card:76};
 function rCount(k){return (UI.rc&&UI.rc[k]!=null?UI.rc[k]:RBASE[k])}
 function reels(){if(!UI.rl){UI.rl=1;loadReels()}
-  return `<div class="rf" id="rf">`+REELS.map((k,i)=>{const liked=(S.rlk||[]).includes(k);
-  return `<section class="rv" data-k="${k}"><video src="reels/${k}.mp4?v=2" playsinline loop muted preload="${i<2?"auto":"metadata"}"></video>
+  return `<div class="rf" id="rf">`+REELS.map((k,i)=>{const p=rPos(k),liked=(S.rlk||[]).includes(k);
+  return `<section class="rv" data-k="${k}"><video src="reels/${k}.mp4?v=2" playsinline loop muted preload="${i<2?"auto":i<4?"metadata":"none"}"></video>
   <div class="rtap" onclick="rTap(event,'${k}')"></div><div class="rheart" id="rh-${k}">❤️</div>
   <div class="rsnd" id="rsnd-${k}">${UI.rmute===false?"🔊":"🔇"}</div>
   <div class="rside"><button class="rbtn${liked?" on":""}" id="rb-${k}" onclick="rLike('${k}')"><span class="rico">${liked?"❤️":"🤍"}</span><b id="rc-${k}">${rCount(k)}</b></button>
   <button class="rbtn" onclick="rShare('${k}')"><span class="rico">↗</span><b>${t("rsh")}</b></button></div>
-  <div class="rcap"><div class="rpi">${PI[k]||""} ${pn(k)}</div><div class="rds">${t("d")[k]||""}</div>
-  ${BOOKS[k]?`<button class="rgo" onclick="UI.rl=0;go('lessons');openBook('${k}')">📖 ${t("rgo")}</button>`:`<button class="rgo" onclick="UI.rl=0;go('home')">✨ ${t("rpk")}</button>`}</div></section>`}).join("")+`</div>`}
+  <div class="rcap"><div class="rpi">${PI[p]||""} ${pn(p)}</div><div class="rds">${t("d")[p]||""}</div>
+  ${BOOKS[p]?`<button class="rgo" onclick="UI.rl=0;go('lessons');openBook('${p}')">📖 ${t("rgo")}</button>`:`<button class="rgo" onclick="UI.rl=0;go('home')">✨ ${t("rpk")}</button>`}</div></section>`}).join("")+`</div>`}
 async function loadReels(){if(!API_URL)return;const r=await fetch(API_URL+"/reels",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg&&tg.initData||""})}).then(r=>r.json()).catch(()=>null);
   if(!r||!r.counts)return;UI.rc=r.counts;if(tg&&tg.initData){S.rlk=r.mine;save()}
   REELS.forEach(k=>{const c=document.getElementById("rc-"+k);if(c)c.textContent=rCount(k);const b=document.getElementById("rb-"+k),on=(S.rlk||[]).includes(k);if(b){b.classList.toggle("on",on);b.querySelector(".rico").textContent=on?"❤️":"🤍"}})}
@@ -619,11 +622,11 @@ let _rt=0;function rTap(e,k){const now=Date.now();
   _rt=now;setTimeout(()=>{if(_rt&&Date.now()-_rt>=290){_rt=0;UI.rmute=UI.rmute===false?true:false;
     document.querySelectorAll(".rv video").forEach(v=>v.muted=UI.rmute!==false);
     document.querySelectorAll(".rsnd").forEach(x=>{x.textContent=UI.rmute===false?"🔊":"🔇";x.classList.remove("go");void x.offsetWidth;x.classList.add("go")})}},300)}
-function rShare(k){const u="https://t.me/interviewhub_bot";const txt=`${pn(k)} — Interview Hub`;const link=`https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent(txt)}`;
+function rShare(k){const u="https://t.me/interviewhub_bot";const txt=`${pn(rPos(k))} — Interview Hub`;const link=`https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent(txt)}`;
   try{tg.openTelegramLink(link)}catch(e){window.open(link)}}
 let _rio=null;function rObserve(){if(_rio)_rio.disconnect();const f=document.getElementById("rf");if(!f)return;
   _rio=new IntersectionObserver(es=>es.forEach(en=>{const v=en.target.querySelector("video");if(!v)return;
-    if(en.isIntersecting&&en.intersectionRatio>.6){v.muted=UI.rmute!==false;v.play().catch(()=>{})}else{v.pause()}}),{threshold:[0,.6,1]});
+    if(en.isIntersecting&&en.intersectionRatio>.6){v.muted=UI.rmute!==false;v.play().catch(()=>{});const n=en.target.nextElementSibling,nv=n&&n.querySelector("video");if(nv&&nv.preload==="none")nv.preload="auto"}else{v.pause()}}),{threshold:[0,.6,1]});
   f.querySelectorAll(".rv").forEach(x=>_rio.observe(x))}
 const PI={accounting:"💵",update:"📍",safety:"🛡️",dispatch:"🚚",fleet:"🔧",eld:"⏱️",recruiting:"🤝",sales:"📈"};
 function lessonsTab(){

@@ -225,7 +225,9 @@ def store_picks(con, uid, picks):
     return True
 
 
-REELS = ("dispatch", "update", "safety", "fleet", "accounting", "recruiting", "eld", "sales")
+_REEL_POS = ("dispatch", "update", "safety", "fleet", "accounting", "recruiting", "eld", "sales")
+# "_card" — birinchi seriya (kartochkali) videolar. index.html dagi REELS bilan bir xil bo'lishi kerak.
+REELS = _REEL_POS + tuple(f"{r}_card" for r in _REEL_POS)
 
 
 def reel_base(reel):
