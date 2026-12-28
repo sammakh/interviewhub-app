@@ -48,13 +48,10 @@ const key=(arr,p)=>{let i=0;while(i<arr.length-2&&p>arr[i+1][0])i++;return[arr[i
 
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 
-// siqilgan nusxa birinchi; eski brauzer siqilganini ocholmasa, oddiysi
-async function yuk(f){const u=x=>fetch(new URL(x,import.meta.url)).then(r=>{if(!r.ok)throw Error(x);return r});
- if(self.DecompressionStream)try{const b=await(await u(f+'.gz')).arrayBuffer(),h=new Uint8Array(b,0,2);return h[0]==31&&h[1]==139?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b}catch(e){}
- return(await u(f)).arrayBuffer()}
+const yuk=async()=>{const s=atob((await import('./truck.js')).default),b=new Uint8Array(s.length);for(let i=0;i<b.length;i++)b[i]=s.charCodeAt(i);const o=T.gunzipSync(b);return o.buffer.slice(o.byteOffset,o.byteOffset+o.length)};
 
 export async function sahna(canvas,{tinch=false,mashina}={}){
- const model=yuk('truck.bin');model.catch(()=>{});
+ const model=yuk();model.catch(()=>{});
  const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
  try{await Promise.race([Promise.all(['500 40px "Bodoni Moda"','italic 500 40px "Bodoni Moda"','40px "Pinyon Script"','700 40px Manrope','600 40px Poppins'].map(f=>document.fonts.load(f,'Oʻz'))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
@@ -126,7 +123,7 @@ export async function sahna(canvas,{tinch=false,mashina}={}){
  ground.renderOrder=1;yol.add(ground);
 
  /* ---------- truck ---------- */
- // model Blender'da yasalgan (truck.bin): material bo‘yicha guruhlar, uchlarda soya (AO) bilan
+ // model Blender'da yasalgan (truck.js): material bo‘yicha guruhlar, uchlarda soya (AO) bilan
  const M={
   boyoq:new T.MeshPhysicalMaterial({color:'#8a0f1c',metalness:.35,roughness:.4,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.5}),
   xrom:new T.MeshStandardMaterial({color:'#e4e5e8',metalness:1,roughness:.12,envMapIntensity:1.7}),
