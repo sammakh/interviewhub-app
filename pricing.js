@@ -1,20 +1,20 @@
 // Interview Hub: lavozim narxlari va paket formulalari (UZS, so'm)
-// Narxlar GIPOTEZA: pilotdan keyin 10-15 ishtirokchi so'rovi bilan tekshiriladi.
+// Ilova (index.html PRICES) va interviewhub-bot/web.py (PRICES) bilan bir xil bo'lishi kerak.
 
 const POSITIONS = [
   // Narx tartibi: yuqoridan pastga kamayadi
-  { id: 'accounting',  name: 'Accounting',         price: 900000, tier: 'A', available: true },
-  { id: 'updater',     name: 'Updater',            price: 800000, tier: 'A', available: true },
-  { id: 'safety',      name: 'Safety',             price: 700000, tier: 'B', available: true },
-  { id: 'dispatch_bt', name: 'Dispatch box truck', price: 650000, tier: 'B', available: true },
-  { id: 'fleet',       name: 'Fleet',              price: 600000, tier: 'B', available: true },
-  { id: 'eld',         name: 'ELD',                price: 550000, tier: 'C', available: true },
-  { id: 'sales',       name: 'Sales',              price: 500000, tier: 'C', available: true },
-  { id: 'recruiting',  name: 'Recruiting',         price: 450000, tier: 'C', available: true },
+  { id: 'accounting',  name: 'Accounting',         price: 690000, tier: 'A', available: true },
+  { id: 'updater',     name: 'Updater',            price: 620000, tier: 'A', available: true },
+  { id: 'safety',      name: 'Safety',             price: 560000, tier: 'B', available: true },
+  { id: 'dispatch_bt', name: 'Dispatch (box truck)', price: 510000, tier: 'B', available: true },
+  { id: 'fleet',       name: 'Fleet',              price: 460000, tier: 'B', available: true },
+  { id: 'eld',         name: 'ELD',                price: 420000, tier: 'C', available: true },
+  { id: 'sales',       name: 'Sales',              price: 380000, tier: 'C', available: true },
+  { id: 'recruiting',  name: 'Recruiting',         price: 330000, tier: 'C', available: true },
 ];
 
-// Tanlangan lavozimlar soniga qarab chegirma
-const DISCOUNT = { 1: 0, 2: 0.15, 3: 0.25 };
+// Chegirma yo'q: summa lavozim narxlarining oddiy yig'indisi (ilovadagidek)
+const DISCOUNT = { 1: 0, 2: 0, 3: 0 };
 const MAX_POSITIONS = 3;
 const ROUND_STEP = 500; // so'm
 
