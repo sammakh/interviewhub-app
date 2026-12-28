@@ -195,7 +195,7 @@ footer{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content
 <button class="otk" data-otk>Hikoyani o‘tkazib yuborish</button></div></div>
 
 <div id="matn">
-<div class="gap" data-a="-1" data-b=".95"><span class="t l" style="top:15%">Amerikada</span><span class="t l" style="top:calc(15% + .98em);">Tong</span><p class="l" style="bottom:19%">Truck yo‘lga chiqdi. Uni kimdir kuzatib, hujjatini to‘g‘rilab, yo‘lini topib turibdi.</p></div>
+<div class="gap" data-a="-1" data-b=".95"><span class="t l" style="top:15%">Amerikada</span><span class="t l" style="top:calc(15% + .98em);">tong</span><p class="l" style="bottom:19%">Truck yo‘lga chiqdi. Uni kimdir kuzatib, hujjatini to‘g‘rilab, yo‘lini topib turibdi.</p></div>
 <div class="gap" data-a=".95" data-b="1.85"><span class="t k l" style="top:14%">O‘sha odam</span><span class="t l" style="top:calc(14% + .55em)"><em>Toshkentda</em></span><p class="l" style="bottom:19%">Ofisda, ingliz tilida, Amerika vaqti bilan ishlaydi.</p></div>
 <div class="gap" data-a="1.9" data-b="2.6"><span class="t k l" style="top:38%">Sizga esa aytishgan:</span></div>
 <div class="gap" data-a="2.6" data-b="9" id="kurs"><span class="t l" style="top:12%"><em>Avval</em> kurs</span><span class="t l" id="kish">keyin <em>ish</em></span></div>
@@ -309,7 +309,7 @@ if(matchMedia('(hover:hover)').matches){let o=null;addEventListener('pointerover
 addEventListener('click',e=>{const b=e.target.closest('a,button,summary');if(b&&b.id!='ovoz'&&b.id!='hold'&&b.id!='kot')chal(b.id=='mb'||b.closest('#lv')||b.tagName=='SUMMARY'?'och':'bos')});
 
 // holat
-let javob=false,k=0,h=0,bosildi=false,b=0,yorildi=false,ps=0,po=0,VH=innerHeight,son=null;
+let javob=false,k=0,h=0,bosildi=false,b=0,yorildi=false,qayta=false,ps=0,po=0,VH=innerHeight,son=null;
 const el=document.createElement('div');el.style.cssText='position:absolute;height:var(--lvh);width:0;visibility:hidden';document.body.append(el);
 const olch=()=>{VH=el.offsetHeight||innerHeight};olch();addEventListener('resize',olch);
 history.scrollRestoration='manual';scrollTo(0,0);
@@ -345,21 +345,24 @@ function kadr(now){
  if(javob&&k<1)k=tinch?1:Math.min(1,k+dt/2.6);
  if(!yorildi){h=clamp(h+(bosildi&&ps>2.8?dt/1.7:-dt*1.6));if(h>=1)yor()}
  else if(b<1)b=tinch?1:Math.min(1,b+dt/2.4);
+ // sahnadan chiqib qaytilsa, sertifikat yonishi vaqtga emas, aylantirishga bog‘lanadi
+ if(b>=1&&(ps<2.62||ps>4.6))qayta=true;
+ const B=qayta?clamp((ps-2.98)/.5):b,Hb=qayta?0:h;
  $('hold').style.setProperty('--h',h);
  $('bos').classList.toggle('on',!yorildi&&javob&&ps>2.95);
- $('chaq').style.opacity=yorildi&&b<1?Math.max(0,.85-b*3.2):h*h*.22;
+ $('chaq').style.opacity=qayta?0:yorildi&&b<1?Math.max(0,.85-b*3.2):h*h*.22;
  $('pas').classList.toggle('on',javob&&k>=1&&ps<.35||b>=1&&ps<3.8&&ps>3);
  for(const g of gaps){
-  if(g.n.id=='emas')qoy(g,yorildi?ss(.3,.85,b):0,ss(3.85,4.15,ps));
-  else if(g.n.id=='kurs')qoy(g,ss(2.6,2.95,ps),yorildi?ss(0,.22,b):0);
+  if(g.n.id=='emas')qoy(g,yorildi?ss(.3,.85,B)*ss(2.62,2.88,ps):0,ss(3.85,4.15,ps));
+  else if(g.n.id=='kurs')qoy(g,ss(2.6,2.95,ps),yorildi?ss(0,.22,B):0);
   else qoy(g,g.a<0?ss(.55,1,k):ss(g.a,g.a+.26,ps),ss(g.b-.2,g.b,ps))}
  // 18:00 dan 03:00 gacha, bitta tungi smena
  lin.style.transform=`translateX(${-clamp(ps/10)*36*TIK}px)`;
  let r=1;if(yorildi){const q=past.getBoundingClientRect().top;r=q/innerHeight;document.body.classList.toggle('pastda',past.getBoundingClientRect().bottom<innerHeight*.9);}
  const shk=yorildi&&sha?sha.kadr(dt):0;
  const j=(now/1000)%2.4;if(!javob&&j<jt)chal('jir');jt=j;
- if(A&&yoq&&!document.hidden)A.kadr({p:ps,k:javob?k:0,h,b,javob,yorildi,v:(ps-po)/Math.max(dt,.001),r:clamp(r),sh:shk});if(shk>.55&&!kirdi){kirdi=true;chal('yoqil')}po=ps;
- if(son&&r>0&&!document.hidden)son.kadr({p:ps,k,j:Math.max(0,Math.sin(j*26)*.5+.5)*(j<1?1:0),h,b},dt,now/1000);
+ if(A&&yoq&&!document.hidden)A.kadr({p:ps,k:javob?k:0,h:Hb,b,javob,yorildi,v:(ps-po)/Math.max(dt,.001),r:clamp(r),sh:shk});if(shk>.55&&!kirdi){kirdi=true;chal('yoqil')}po=ps;
+ if(son&&r>0&&!document.hidden)son.kadr({p:ps,k,j:Math.max(0,Math.sin(j*26)*.5+.5)*(j<1?1:0),h:Hb,b:B},dt,now/1000);
 }
 requestAnimationFrame(kadr);
 import('./sahna.js').then(m=>m.sahna($('c'),{tinch,mashina:p=>chal('mashina',p)})).then(s=>{son=s}).catch(e=>console.warn('3D ochilmadi:',e.message));
