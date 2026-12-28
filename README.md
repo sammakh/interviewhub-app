@@ -7,7 +7,7 @@ Telegram bot + Mini App: nomzodlarni ro'yxatdan o'tkazish, screening (o'tdi / o'
 | Fayl / papka | Nima |
 |---|---|
 | `index.html`, `pricing.js`, `materials/` | Telegram Mini App. GitHub Pages orqali ishlaydi: https://sammakh.github.io/interviewhub-app/ |
-| `sayt/` | Qiziqtiruvchi ommaviy sayt (narx va ofertasiz): https://sammakh.github.io/interviewhub-app/sayt/. 3D hikoya: `sahna.js` (sahnalar), `three.js` (three 0.188.0 yig'masi, qo'lda tahrirlanmaydi), `shahar.js` (xaritadan olingan nuqtalar). `xarita.html` — vakansiyalar xaritasi; undagi e'lonlar yangilansa, `index.html` dagi sonlar (375, 5, 307, 68, `LAV`), `sahna.js` dagi `BELGI` foizlari va `shahar.js` ham yangilanadi |
+| `sayt/` | Qiziqtiruvchi ommaviy sayt (narx va ofertasiz): https://sammakh.github.io/interviewhub-app/sayt/. 3D hikoya: `sahna.js` (sahnalar), `three.js` (three 0.188.0 yig'masi, qo'lda tahrirlanmaydi), `shahar.js` (xaritadan olingan nuqtalar), `ovoz.js` (barcha ovoz effektlari, audio faylsiz). `xarita.html` — vakansiyalar xaritasi; undagi e'lonlar yangilansa, `index.html` dagi sonlar (375, 5, 307, 68, `LAV`), `sahna.js` dagi `BELGI` foizlari va `shahar.js` ham yangilanadi |
 | `interviewhub-bot/bot.py` | Telegram bot (aiogram 3): `/start` ro'yxatdan o'tish, `/status`, admin uchun `/pending`, `/export` va qaror tugmalari |
 | `interviewhub-bot/banner.png`, `avatar.png` | Bot banneri (/start) va avatar |
 | `interviewhub-bot/config.env.example` | Sozlamalar namunasi |

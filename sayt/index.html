@@ -246,26 +246,25 @@ const hm=t=>{t=(Math.round(t)+2880)%1440;return String(Math.floor(t/60)).padStar
 const soat=()=>{const f=z=>new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());try{$('soat').textContent=`Nyu-York ${f('America/New_York')}, Toshkent ${f('Asia/Tashkent')}`}catch(e){}};soat();setInterval(soat,20000);
 const lin=$('vaqt').firstElementChild,TIK=9;lin.innerHTML=Array.from({length:19*4+1},(_,i)=>`<i class="${i%4?'':'b'}" style="left:${i*TIK}px"></i>`+(i%8?'':`<span style="left:${i*TIK}px">${hm(1080+i*15)}</span>`)).join('');
 
-// ovoz: hammasi brauzerda yasaladi, fayl yo‘q
-let A=null;
-const ovoz={on(){if(!A){const x=new AudioContext(),m=x.createGain();m.gain.value=0;m.connect(x.destination);
-  const b=x.createBuffer(1,x.sampleRate*4,x.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.2}
-  const s=x.createBufferSource();s.buffer=b;s.loop=true;const f=x.createBiquadFilter();f.type='lowpass';f.frequency.value=260;const g=x.createGain();g.gain.value=.5;s.connect(f).connect(g).connect(m);s.start();
-  const pad=x.createGain();pad.gain.value=.05;pad.connect(m);[55,82.4,110.3,164.8].forEach((h,i)=>{const o=x.createOscillator();o.type=i>1?'sine':'triangle';o.frequency.value=h;const q=x.createGain();q.gain.value=1/(i+1);o.connect(q).connect(pad);o.start()});
-  A={x,m,f,pad}}A.x.resume();A.m.gain.setTargetAtTime(.55,A.x.currentTime,.4)},
- off(){A&&A.m.gain.setTargetAtTime(0,A.x.currentTime,.15)},
- jir(){if(!A||$('ovoz').getAttribute('aria-pressed')!='true')return;const t=A.x.currentTime;[440,480].forEach(h=>{const o=A.x.createOscillator(),g=A.x.createGain();o.frequency.value=h;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+.03);g.gain.setValueAtTime(.09,t+1);g.gain.linearRampToValueAtTime(0,t+1.08);o.connect(g).connect(A.m);o.start(t);o.stop(t+1.1)})},
- zarb(){if(!A)return;const t=A.x.currentTime,o=A.x.createOscillator(),g=A.x.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(28,t+1.2);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+2);o.connect(g).connect(A.m);o.start(t);o.stop(t+2)}};
-$('ovoz').onclick=()=>{const y=$('ovoz').getAttribute('aria-pressed')!='true';$('ovoz').setAttribute('aria-pressed',y);y?ovoz.on():ovoz.off()};
-document.addEventListener('visibilitychange',()=>{if(A)document.hidden?ovoz.off():$('ovoz').getAttribute('aria-pressed')=='true'&&ovoz.on()});
+// ovoz: brauzer birinchi bosishdan keyingina ovozga ruxsat beradi
+let A=null,mod=null,yoq=true;try{yoq=localStorage.getItem('ih-ovoz')!='0'}catch(e){}
+import('./ovoz.js').then(m=>mod=m).catch(e=>console.warn('Ovoz ochilmadi:',e.message));
+const chal=(n,...a)=>{if(A&&yoq&&!document.hidden&&A.x.state=='running')A.E[n](...a)};
+const uygot=()=>{if(!yoq||!mod)return;if(!A){const X=window.AudioContext||window.webkitAudioContext;if(!X)return;const x=new X();A=mod.ovozlar(x);A.x=x;A.yoq()}else if(A.x.state!='running')A.yoq()};
+for(const e of['pointerdown','pointerup','touchend','keydown','click'])addEventListener(e,uygot,{capture:true,passive:true});
+$('ovoz').setAttribute('aria-pressed',yoq);
+$('ovoz').onclick=()=>{yoq=!yoq;$('ovoz').setAttribute('aria-pressed',yoq);try{localStorage.setItem('ih-ovoz',yoq?1:0)}catch(e){}if(yoq){uygot();A&&A.yoq();chal('bos')}else A&&A.och()};
+document.addEventListener('visibilitychange',()=>{if(!A)return;if(document.hidden){A.och();setTimeout(()=>document.hidden&&A.x.suspend(),400)}else if(yoq)A.yoq()});
+if(matchMedia('(hover:hover)').matches){let o=null;addEventListener('pointerover',e=>{const b=e.target.closest?.('a,button,summary');if(b&&b!=o)chal('ustida');o=b},{passive:true})}
+addEventListener('click',e=>{const b=e.target.closest('a,button,summary');if(b&&b.id!='ovoz'&&b.id!='hold'&&b.id!='kot')chal(b.id=='mb'||b.closest('#lv')||b.tagName=='SUMMARY'?'och':'bos')});
 
 // holat
-let javob=false,k=0,h=0,bosildi=false,b=0,yorildi=false,ps=0,VH=innerHeight,son=null;
+let javob=false,k=0,h=0,bosildi=false,b=0,yorildi=false,ps=0,po=0,VH=innerHeight,son=null;
 const el=document.createElement('div');el.style.cssText='position:absolute;height:var(--lvh);width:0;visibility:hidden';document.body.append(el);
 const olch=()=>{VH=el.offsetHeight||innerHeight};olch();addEventListener('resize',olch);
 history.scrollRestoration='manual';scrollTo(0,0);
-const kotar=()=>{if(javob)return;javob=true;$('eshik').classList.add('ket');$('eshik').inert=true;$('a1').hidden=false;olch()};
-const yor=()=>{if(yorildi)return;yorildi=true;$('davom').hidden=false;$('bos').classList.remove('on');ovoz.zarb();navigator.vibrate?.(40)};
+const kotar=()=>{if(javob)return;javob=true;chal('kotar');$('eshik').classList.add('ket');$('eshik').inert=true;$('a1').hidden=false;olch()};
+const yor=()=>{if(yorildi)return;yorildi=true;$('davom').hidden=false;$('bos').classList.remove('on');chal('portla');navigator.vibrate?.(40)};
 const och=id=>{kotar();if(!yorildi){yorildi=true;b=1;$('davom').hidden=false}k=1;$('bos').classList.remove('on');const t=$(id);scrollTo({top:t.getBoundingClientRect().top+scrollY,behavior:'instant'});ps=scrollY/VH;t.setAttribute('tabindex','-1');t.focus({preventScroll:true})};
 document.querySelectorAll('[data-otk]').forEach(x=>x.onclick=()=>och('lavozimlar'));
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();yop();const id=a.hash.slice(1);if(id=='a1')scrollTo({top:0,behavior:'instant'});else och(id)});
@@ -276,7 +275,7 @@ if(location.hash.length>1&&$(location.hash.slice(1))&&$('davom').contains($(loca
 
 // suring
 {const s=$('sur'),n=$('kot');let x0=null,x=0;const max=()=>s.clientWidth-70,put=v=>{x=Math.max(0,Math.min(max(),v));n.style.setProperty('--x',x+'px');s.firstElementChild.style.opacity=1-x/max()*1.6};
- s.onpointerdown=e=>{x0=e.clientX-x;s.classList.add('ush');s.setPointerCapture(e.pointerId)};
+ s.onpointerdown=e=>{x0=e.clientX-x;s.classList.add('ush');chal('siljit');s.setPointerCapture(e.pointerId)};
  s.onpointermove=e=>{if(x0!=null){put(e.clientX-x0);if(x>=max()*.94){x0=null;kotar()}}};
  s.onpointerup=s.onpointercancel=()=>{if(x0==null)return;x0=null;if(x>max()*.6){put(max());kotar()}else{put(0);s.classList.remove('ush')}};
  n.onclick=e=>{if(e.detail===0)kotar()};n.onkeydown=e=>{if(e.key=='ArrowRight')kotar()}}
@@ -307,12 +306,12 @@ function kadr(now){
  // 18:00 dan 03:00 gacha, bitta tungi smena
  lin.style.transform=`translateX(${-clamp(ps/12)*36*TIK}px)`;
  let r=1;if(yorildi){const q=past.getBoundingClientRect().top;r=q/innerHeight;document.body.classList.toggle('pastda',q<60);}
- const j=(now/1000)%2.4;if(!javob&&j<jt)ovoz.jir();jt=j;
- if(A)A.f.frequency.value=170+260*(1-ss(2,2.5,ps))+h*900;
+ const j=(now/1000)%2.4;if(!javob&&j<jt)chal('jir');jt=j;
+ if(A&&yoq&&!document.hidden)A.kadr({p:ps,k:javob?k:0,h,b,javob,yorildi,v:(ps-po)/Math.max(dt,.001),r:clamp(r)});po=ps;
  if(son&&r>0&&!document.hidden)son.kadr({p:ps,k,j:Math.max(0,Math.sin(j*26)*.5+.5)*(j<1?1:0),h,b},dt,now/1000);
 }
 requestAnimationFrame(kadr);
-import('./sahna.js').then(m=>m.sahna($('c'),{tinch})).then(s=>{son=s}).catch(e=>console.warn('3D ochilmadi:',e.message));
+import('./sahna.js').then(m=>m.sahna($('c'),{tinch,mashina:p=>chal('mashina',p)})).then(s=>{son=s}).catch(e=>console.warn('3D ochilmadi:',e.message));
 
 const m=$('map');
 addEventListener('message',e=>{if(e.source===m.contentWindow&&e.data&&e.data.ihMap>0)m.style.height=m.clientWidth<900?Math.min(e.data.ihMap,20000)+'px':''});

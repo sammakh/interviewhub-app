@@ -49,7 +49,7 @@ const key=(arr,p)=>{let i=0;while(i<arr.length-2&&p>arr[i+1][0])i++;return[arr[i
 
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 
-export async function sahna(canvas,{tinch=false}={}){
+export async function sahna(canvas,{tinch=false,mashina}={}){
  const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
  try{await Promise.race([Promise.all(['500 40px "Bodoni Moda"','italic 500 40px "Bodoni Moda"','40px "Pinyon Script"','700 40px Manrope','600 40px Poppins'].map(f=>document.fonts.load(f,'Oʻz'))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
@@ -337,7 +337,7 @@ export async function sahna(canvas,{tinch=false}={}){
    post.instanceMatrix.needsUpdate=refl.instanceMatrix.needsUpdate=true;
    const PZ=48,ny=ss(1.2,1.7,p)*dark;for(let i=0;i<NP;i++){const z=60-((i*PZ+(NP*PZ)-dist%(NP*PZ))%(NP*PZ));dum.position.set(9.6,4.5,z);dum.updateMatrix();pole.setMatrixAt(i,dum.matrix);dum.position.set(8.2,9,z);dum.updateMatrix();arm.setMatrixAt(i,dum.matrix);lamp[i].position.set(6.8,8.9,z);lamp[i].material.opacity=ny*.8}
    pole.instanceMatrix.needsUpdate=arm.instanceMatrix.needsUpdate=true;
-   cars.forEach((c,i)=>{c.z+=dt*(sp+22);if(c.z>70)c.z=-380-rnd()*120;c.a.forEach((o,q)=>{o.position.set(-7.6+q*1.4,.8,c.z);o.material.opacity=c.z>C.position.z-3?0:dark*ss(-400,-250,c.z)*(p<2.45?ss(.4,1,k):1)})});
+   cars.forEach((c,i)=>{const z0=c.z;c.z+=dt*(sp+22);const zc=C.position.z-9;if(mashina&&z0<zc&&c.z>=zc&&k>=1&&dark>.4)mashina((C.position.x+6.9)*(C.position.z<-9?-1:1)>0?-.7:.7);if(c.z>70)c.z=-380-rnd()*120;c.a.forEach((o,q)=>{o.position.set(-7.6+q*1.4,.8,c.z);o.material.opacity=c.z>C.position.z-3?0:dark*ss(-400,-250,c.z)*(p<2.45?ss(.4,1,k):1)})});
   }else if(p<6.2){
    const z=m?14.2:9.2;pv.set(sx*1.4,-sy*.9,z);pl.set(0,m?-.25:0,0);
    const a=ss(2.45,2.95,p),fly=ss(0,1,b);
