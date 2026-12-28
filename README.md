@@ -7,7 +7,7 @@ Telegram bot + Mini App: nomzodlarni ro'yxatdan o'tkazish, screening (o'tdi / o'
 | Fayl / papka | Nima |
 |---|---|
 | `index.html`, `pricing.js`, `materials/` | Telegram Mini App. GitHub Pages orqali ishlaydi: https://sammakh.github.io/interviewhub-app/ |
-| `sayt/` | Nomzodlar uchun ommaviy sayt: https://sammakh.github.io/interviewhub-app/sayt/. Narxlarni `pricing.js` dan, videolarni `reels/` dan oladi; oferta shartlari o'zgarsa, `sayt/index.html` matnini ham yangilang. `xarita.html` — vakansiyalar xaritasi |
+| `sayt/` | Qiziqtiruvchi ommaviy sayt (narx va ofertasiz): https://sammakh.github.io/interviewhub-app/sayt/. Videolarni `reels/` dan oladi. `xarita.html` — vakansiyalar xaritasi; undagi e'lonlar yangilansa, `index.html` dagi sonlarni (375, 5, foizlar, `LIKES`) ham yangilang |
 | `interviewhub-bot/bot.py` | Telegram bot (aiogram 3): `/start` ro'yxatdan o'tish, `/status`, admin uchun `/pending`, `/export` va qaror tugmalari |
 | `interviewhub-bot/banner.png`, `avatar.png` | Bot banneri (/start) va avatar |
 | `interviewhub-bot/config.env.example` | Sozlamalar namunasi |

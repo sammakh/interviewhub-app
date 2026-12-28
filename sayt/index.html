@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Interview Hub</title>
-<meta name="claude:search" content="Interview Hub landing page in Uzbek for people who want office jobs at US logistics companies. Shows eight positions with short videos and prices, a package calculator, a night map of vacancies in Tashkent, steps, refund terms and FAQ. Opens with a drawn Tashkent skyline that turns from sunset to night as you scroll.">
+<meta name="claude:search" content="Interview Hub teaser site in Uzbek: getting into US logistics office work from Tashkent without a long course. Opens with a drawn Tashkent skyline that turns from sunset to night as you scroll, then a 375-dot chart of job ads, a tap-to-match position picker with videos, a night map of vacancies, steps and FAQ.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="AQSh logistika kompaniyalariga 3 tagacha intervyu tashkil qilamiz: CV, tayyorgarlik va intervyu sanasi bilan. Toshkent.">
-<meta property="og:title" content="Interview Hub: logistika kompaniyalariga intervyu">
-<meta property="og:description" content="3 tagacha intervyu, CV va tayyorgarlik. Ro'yxatdan o'tish Telegram'da.">
+<meta name="description" content="Logistikaga kirish uchun kurs shart emas. 375 ta e’londan faqat 5 tasi kurs so‘ragan. Qaysi lavozim sizga mosligini ko‘ring.">
+<meta property="og:title" content="Logistikaga kirish uchun kurs shart emas">
+<meta property="_5 ta e’londan faqat 5 tasi kurs so‘ragan. Qolganini o‘zingiz ko‘ring.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sammakh.github.io/interviewhub-app/sayt/">
 <meta property="og:image" content="https://sammakh.github.io/interviewhub-app/interviewhub-bot/banner.png">
@@ -78,28 +78,29 @@ section{padding-block:clamp(56px,7vw,104px)}
 @media(max-width:760px) and (max-height:779px){.scene{height:38%}.beat small{display:none}}
 @media(prefers-reduced-motion:reduce){.story{height:auto}.ways{display:none}}
 
-.jobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:36px}
-.job{display:flex;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px var(--sand)}
-.job.on{box-shadow:0 0 0 3px var(--red)}
-.vid{position:relative;display:block;width:100%;padding:0;background:var(--sand)}
-.vid img{width:100%;height:auto;aspect-ratio:5/4;object-fit:cover}
-.vid span{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:18px;background:var(--ink);color:#fff;font-size:14px;font-weight:700}
-.vid span::before{content:"";border:6px solid transparent;border-left:10px solid #fff;border-right:0}
-.job div{padding:16px 16px 0;flex:1}.job div p{font-size:16px;color:var(--soft);margin-top:6px}
-.job .pr{padding:12px 16px 12px;font-weight:800;font-size:19px}
-.add{margin:0 16px 16px;min-height:46px;border-radius:12px;background:var(--cream);font-weight:800;font-size:16px}
-.add:hover{background:var(--sand)}.on .add{background:var(--red);color:#fff}
-.add:disabled{opacity:.5;cursor:not-allowed}
-@media(max-width:1000px){.jobs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.jobs{gap:12px}.job div{padding:12px 12px 0}.job div p{font-size:15px;line-height:1.4}.job h3{font-size:18px}.job .pr{padding:10px 12px;font-size:17px}.add{margin:0 12px 12px}.vid span{right:8px;bottom:8px;font-size:13px}}
+.count{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.count h2{font-size:clamp(34px,5vw,64px);line-height:1.04;letter-spacing:-.035em}
+.dots{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:clamp(4px,.55vw,8px)}
+.dots i{aspect-ratio:1;border-radius:50%;background:#CFC4B2}.dots i.k{background:var(--red);scale:1.45}
+.count .src{margin-top:18px}
+@media(max-width:860px){.count{grid-template-columns:minmax(0,1fr)}}
 
-.sum{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:18px;border-radius:24px;overflow:hidden}
-.sum>div{padding:clamp(22px,3vw,40px)}
-.sum .total{font-size:clamp(36px,5vw,60px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:6px 0 8px;font-variant-numeric:tabular-nums}
-.sum .picked{min-height:3.1em}
-.sum .in{background:var(--ink);color:#F3EDE3}.sum li{padding:10px 0;border-top:1px solid #35323C}.sum li:first-of-type{border:0}
-.sum .btn{margin-top:18px}
-@media(max-width:800px){.sum{grid-template-columns:minmax(0,1fr)}.sum .btn{width:100%}}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;margin-top:36px}
+.pick ul{display:grid;gap:8px}
+.pick li button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;padding:10px 20px;border-radius:16px;background:rgba(255,255,255,.13);color:#fff;font-weight:700;font-size:18px;text-align:left}
+.pick li button:hover{background:rgba(255,255,255,.22)}.pick li button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.pick li button::after{content:"";width:10px;height:10px;border:solid currentColor;border-width:3px 3px 0 0;rotate:45deg;flex:none}
+.res{background:#fff;color:var(--ink);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+.vid{position:relative;display:block;width:100%;padding:0;background:var(--sand)}.vid img{width:100%;aspect-ratio:16/9;object-fit:cover;height:auto}
+.vid span{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:9px;min-height:46px;padding:0 20px;border-radius:23px;background:var(--ink);color:#fff;font-weight:700;font-size:16px}
+.vid span::before{content:"";border:7px solid transparent;border-left:11px solid #fff;border-right:0}
+.res>div{padding:clamp(18px,2.4vw,30px);flex:1}.res h3{font-size:clamp(26px,2.8vw,36px);letter-spacing:-.02em}.res p{margin-top:8px}.res .btn{margin-top:18px}
+@media(max-width:800px){.pick{grid-template-columns:minmax(0,1fr)}.pick ul{grid-template-columns:repeat(2,minmax(0,1fr))}.pick li button{font-size:16px;min-height:56px;padding:8px 14px;line-height:1.2}.pick li button::after{display:none}.res .btn{width:100%}}
+
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);margin-top:36px;align-items:center}
+.vs>div{padding:clamp(24px,3vw,44px)}.vs .a{background:var(--sand);border-radius:24px 0 0 24px;color:#4A4550}.vs .b{background:var(--ink);color:#fff;border-radius:24px;padding-block:clamp(32px,4.4vw,64px)}
+.vs h3{font-size:clamp(22px,2.4vw,32px);margin-bottom:12px}.vs li{padding:13px 0;border-top:1px solid #CFC4B2}.vs .b li{border-color:#35323C;font-weight:700;font-size:18px}
+@media(max-width:760px){.vs{grid-template-columns:minmax(0,1fr)}.vs .a{border-radius:24px 24px 0 0;padding-bottom:40px}.vs .b{margin-top:-18px}}
 
 .fr{margin-top:32px;border:1px solid #3F3C47;border-radius:22px;overflow:hidden}
 .fr iframe{display:block;width:100%;height:800px;border:0;background:var(--ink)}
@@ -124,12 +125,6 @@ section{padding-block:clamp(56px,7vw,104px)}
 .tw{position:relative;height:0}.tw svg{position:absolute;top:30px;left:0;width:130px;height:45px;transform:translateX(calc(var(--f)*(min(1160px,92vw) - 130px)))}
 @media(max-width:900px){.tw{display:none}.steps{grid-template-columns:minmax(0,1fr);gap:26px;padding:0;margin-top:36px}.steps li{padding:0 0 0 68px;min-height:48px}.steps li::before{position:absolute;left:0;top:0}.steps::before,.steps::after{left:22px;right:auto;top:20px;bottom:40px;width:4px;height:auto}.steps::after{transform:scaleY(var(--f))}}
 
-.big{text-align:center}.big>.w>p:first-child{font-weight:800;font-size:clamp(20px,2vw,26px)}
-.big strong{display:block;font-size:clamp(68px,17vw,250px);line-height:.95;letter-spacing:-.055em;font-weight:800;color:var(--red);margin:8px 0 18px}
-.big h2{margin-inline:auto;max-width:22ch}.big .lead{margin-inline:auto}
-.no{margin-top:44px;padding:clamp(22px,3vw,36px);border-radius:24px;background:var(--sand);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px 40px;text-align:left;align-items:center}.no h3{font-size:clamp(22px,2.4vw,30px);line-height:1.15}
-@media(max-width:760px){.no{grid-template-columns:minmax(0,1fr)}}
-
 .faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,5vw,80px)}
 details{border-top:1px solid #D8CEBE}details:last-child{border-bottom:1px solid #D8CEBE}
 summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:12px 0;font-weight:800;font-size:18px;cursor:pointer;list-style:none}
@@ -149,8 +144,8 @@ dialog::backdrop{background:rgba(11,11,15,.82)}dialog video{display:block;width:
 </head>
 <body>
 <div class="dock"><a class="logo" href="#boshi" aria-label="Interview Hub, sahifa boshi"><i>ih</i></a>
-<nav id="menu" aria-label="Bo‘limlar"><a href="#lavozimlar">Lavozimlar</a><a href="#xarita">Xarita</a><a href="#jarayon">Jarayon</a><a href="#savollar">Savollar</a></nav>
-<a class="btn" data-bot href="https://t.me/interviewhub_bot?start=sayt">Ro‘yxatdan o‘tish</a><button id="mb" aria-label="Menyu" aria-expanded="false" aria-controls="menu"></button></div>
+<nav id="menu" aria-label="Bo‘limlar"><a href="#lavozimlar">Lavozimlar</a><a href="#xarita">Xarita</a><a href="#jarayon">Qanday kiriladi</a><a href="#savollar">Savollar</a></nav>
+<a class="btn" data-bot href="https://t.me/interviewhub_bot?start=sayt">Boshlash</a><button id="mb" aria-label="Menyu" aria-expanded="false" aria-controls="menu"></button></div>
 
 <main>
 <section class="story" id="boshi"><div class="stage">
@@ -158,9 +153,9 @@ dialog::backdrop{background:rgba(11,11,15,.82)}dialog video{display:block;width:
 <span class="logo"><i>ih</i>interview hub</span>
 <div class="clock" aria-hidden="true"><div><b id="ct">18:00</b><span>Toshkent</span></div><div><b id="cn">08:00</b><span>Nyu-York</span></div></div>
 <div class="beats">
-<div class="beat on"><div class="w"><h1>AQSh logistika kompaniyalariga 3&nbsp;tagacha intervyu</h1><p>Toshkentda kech tushganda, Amerikada ish boshlanadi. Shu ishga CV, tayyorgarlik va intervyu sanasi bilan olib boramiz.</p><a class="btn" data-bot href="https://t.me/interviewhub_bot?start=sayt">Telegram’da ro‘yxatdan o‘tish</a><small>Bepul, 3–4 daqiqa</small></div></div>
+<div class="beat on"><div class="w"><h1>Logistikaga kirish uchun kurs shart emas</h1><p>AQSh bozorida ishlaydigan kompaniyalar Toshkentda odam qidiryapti. Ingliz tilingiz bo‘lsa, yo‘l qisqa.</p><a class="btn" data-bot href="https://t.me/interviewhub_bot?start=sayt">O‘zimni sinab ko‘raman</a><small>Telegram botda, bepul, 3–4 daqiqa</small></div></div>
 <div class="beat"><div class="w"><h2>Yuk Amerikada. Uni boshqaradigan odam shu yerda</h2><p>Dispetcher yuk topadi, updater kuzatadi, accounting pulini hisoblaydi. Hammasi ofisda va ingliz tilida.</p></div></div>
-<div class="beat"><div class="w"><h2>Keyingi stol sizniki bo‘lishi mumkin</h2><p>Lavozimni siz tanlaysiz, intervyuni biz tashkil qilamiz. Qarorni kompaniya qiladi.</p></div></div>
+<div class="beat"><div class="w"><h2>Keyingi stol sizniki bo‘lishi mumkin</h2><p>Qisqa tayyorgarlik, tayyor CV va intervyu sanasi. Shu uchalasini birga qilamiz.</p></div></div>
 </div>
 <svg class="scene" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Toshkent manzarasi: teleminora, gumbaz va ofis derazasida naushnik taqqan dispetcher">
 <defs><linearGradient id="mo" x2="1" y2="1"><stop stop-color="#34333D"/><stop offset="1" stop-color="#1B1A21"/></linearGradient></defs>
@@ -195,26 +190,29 @@ dialog::backdrop{background:rgba(11,11,15,.82)}dialog video{display:block;width:
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="tr" viewBox="0 0 132 46"><path fill="#F7F3EC" d="M2 4h86v30H2z"/><path fill="#D5CBBB" d="M2 28h86v6H2z"/><path fill="#E11D2E" d="M92 10h20l14 14v12H92z"/><path fill="#9FC4DC" d="M108 14h3l10 10h-13z"/><path fill="#5B5966" d="M2 34h124v3H2z"/><g fill="#24232B" stroke="#8C8996" stroke-width="3"><circle cx="20" cy="38" r="6"/><circle cx="36" cy="38" r="6"/><circle cx="106" cy="38" r="6"/></g><circle cx="45" cy="17" r="9" fill="#E11D2E"/></symbol><symbol id="ink" viewBox="0 0 132 46"><path fill="#fff" d="M2 4h86v30H2z"/><path fill="#0B0B0F" d="M92 10h20l14 14v12H92z"/><path fill="#9FC4DC" d="M108 14h3l10 10h-13z"/><path fill="#0B0B0F" d="M2 34h124v3H2z"/><g fill="#0B0B0F" stroke="#fff" stroke-width="3"><circle cx="20" cy="38" r="6"/><circle cx="36" cy="38" r="6"/><circle cx="106" cy="38" r="6"/></g><text x="45" y="25" text-anchor="middle" font-family="Poppins,Arial" font-weight="700" font-size="18" fill="#0B0B0F">ih</text></symbol></svg>
 </div></section>
 
-<section id="lavozimlar"><div class="w">
-<h2>8 ta lavozim. O‘zingizga mosini tanlang</h2>
-<p class="lead">Har biri haqida qisqa video bor. 3 tagacha lavozim belgilang, paket narxi pastda hisoblanadi.</p>
-<div class="jobs" id="jobs"></div>
-<div class="sum red" id="paket">
-<div><h3>Paketingiz</h3><p class="total" id="total" aria-live="polite">0 so‘m</p><p class="picked" id="picked">Hali lavozim tanlanmadi.</p>
-<a class="btn" data-bot href="https://t.me/interviewhub_bot?start=sayt">Botda davom etish</a></div>
-<div class="in"><h3>Narxga nima kiradi</h3><ul style="margin-top:8px"><li>Har bir tanlangan lavozim bo‘yicha bittadan intervyu</li><li>Intervyuga tayyorgarlik</li><li>CV tayyorlab berish</li><li>Soliqlar narx ichida. To‘lov tizimi komissiyasi bo‘lsa, alohida</li></ul></div>
-</div>
+<section id="kurs"><div class="w count">
+<div><h2>375 ta e’londan faqat 5 tasi kurs so‘ragan</h2>
+<p class="lead">Tajribani shart qilib qo‘ygan e’lon esa topilmadi, bir nechtasi “afzal” deb yozgan. Oylab kursda o‘tirmasdan ham intervyuga chiqsa bo‘ladi.</p></div>
+<div><div class="dots" id="dots" role="img" aria-label="375 ta nuqta, shundan 5 tasi qizil: kurs so‘ragan e’lonlar"></div>
+<p class="src">Har nuqta bitta logistika vakansiyasi, 2026-yil iyul – 2027-yil yanvar. Qizillari kurs so‘ragan. E’londa yozilgan talablar bo‘yicha sanaldi.</p></div>
 </div></section>
+
+<section class="red" id="lavozimlar"><div class="w">
+<h2>Sizga nima yoqadi? Lavozimingizni topamiz</h2>
+<div class="pick"><ul id="likes"></ul>
+<div class="res" aria-live="polite"><button class="vid" id="vid"><img id="pi" src="poster/accounting.jpg" alt="" width="600" height="480"><span>Videoni ko‘rish</span></button>
+<div><h3 id="pn"></h3><p id="pd"></p><p><b id="pc"></b></p><a class="btn" data-bot href="https://t.me/interviewhub_bot?start=sayt">Shu lavozim menga mosmi?</a></div></div>
+</div></div></section>
 
 <section class="dark" id="xarita"><div class="w">
 <h2>Tungi Toshkent: vakansiyalar qayerda</h2>
 <p class="lead">2026-yil iyuldan 2027-yil yanvargacha chiqqan 375 ta logistika vakansiyasi. Nuqtani bosing: maosh, smena va til talabi ochiladi.</p>
 <div class="fr"><iframe id="map" src="xarita.html#embed" title="Tungi Toshkent vakansiyalar xaritasi" loading="lazy"></iframe></div>
-<p class="note">Bu bozordagi e’lonlar xaritasi. Intervyu aynan shu kompaniyalarda bo‘lishi va’da qilinmaydi. <a href="xarita.html">Xaritani to‘liq ekranda ochish</a></p>
+<p class="note">Bu bozordagi e’lonlar xaritasi. Intervyu boshqa kompaniyada ham bo‘lishi mumkin. <a href="xarita.html">Xaritani to‘liq ekranda ochish</a></p>
 </div></section>
 
 <section id="moslik"><div class="w fit">
-<div><h2>Bu ish sizga to‘g‘ri keladimi?</h2>
+<div><h2>Kurs emas, mana bular muhim</h2>
 <ul><li><b>Ish ofisda.</b> Masofaviy ish emas, intervyu ham odatda ofisda bo‘ladi.</li><li><b>Ingliz tilida gaplashasiz.</b> Botda darajangizni B1 dan C2 gacha belgilaysiz va qisqa inglizcha video yuborasiz.</li><li><b>Kechqurun yoki tunda ishlashga tayyorsiz.</b> Sabab: AQSh vaqti.</li><li><b>Yoshingiz mos.</b> Yosh yozilgan e’lonlarning ko‘pi 18 yoshdan boshlab oladi.</li></ul></div>
 <div class="meter">
 <div><b>Kechki yoki tungi smenasi bor <span>91%</span></b><i style="--v:91%"></i></div>
@@ -224,80 +222,68 @@ dialog::backdrop{background:rgba(11,11,15,.82)}dialog video{display:block;width:
 </div>
 </div></section>
 
+<section style="padding-top:0"><div class="w">
+<h2>Biz bilan nega osonroq</h2>
+<div class="vs"><div class="a"><h3>Yolg‘iz qidirsangiz</h3><ul><li>E’lonlarni kanallardan o‘zingiz terasiz</li><li>Qaysi lavozim mosligini taxmin qilasiz</li><li>CV’ni internetdan ko‘chirib yozasiz</li><li>Intervyuda nima so‘rashini u yerda bilasiz</li></ul></div>
+<div class="b"><h3>Interview Hub bilan</h3><ul><li>Intervyuni biz tashkil qilamiz, 3 tagacha</li><li>Mos lavozimni birga tanlaymiz</li><li>CV’ni birga tayyorlaymiz</li><li>Qisqa tayyorgarlik bilan borasiz</li></ul></div></div>
+</div></section>
+
 <section class="red" id="jarayon"><div class="w">
-<h2>Ro‘yxatdan intervyugacha 5 qadam</h2>
+<h2>Botdan intervyugacha 5 qadam</h2>
 <div class="tw" id="tw" aria-hidden="true"><svg viewBox="0 0 132 46"><use href="#ink"/></svg></div>
 <ol class="steps" id="steps">
-<li><h3>Botda ro‘yxatdan o‘tasiz</h3><p>9 ta savol. Oxirgisi 20 soniyadan 3 daqiqagacha inglizcha video.</p></li>
-<li><h3>Jamoa videoni ko‘radi</h3><p>Natija shu botga keladi. Bu bosqich bepul.</p></li>
-<li><h3>Lavozim tanlab, to‘laysiz</h3><p>Avval shartnomani o‘qiysiz, keyin to‘lov qilasiz.</p></li>
-<li><h3>CV va tayyorgarlik</h3><p>CV’ni birga tayyorlaymiz va intervyuga hozirlaymiz.</p></li>
-<li><h3>Intervyuga borasiz</h3><p>Sana, vaqt va manzilni Telegram orqali yuboramiz.</p></li>
+<li><h3>Botda savollarga javob berasiz</h3><p>9 ta savol. Oxirgisi qisqa inglizcha video.</p></li>
+<li><h3>Jamoa videoni ko‘radi</h3><p>Natija shu botga keladi.</p></li>
+<li><h3>Lavozim tanlaysiz</h3><p>Sizga mosini birga aniqlaymiz.</p></li>
+<li><h3>CV va tayyorgarlik</h3><p>Oylab emas, aynan intervyuga kerakli narsalar.</p></li>
+<li><h3>Intervyuga borasiz</h3><p>Sana, vaqt va manzil Telegram’ga keladi.</p></li>
 </ol>
 </div></section>
 
-<section class="big"><div class="w">
-<p>Barcha intervyularni tashkil qilish muddati</p><strong>15 ish kuni</strong>
-<h2>Ulgurmasak, o‘sha lavozim puli to‘liq qaytadi</h2>
-<p class="lead">Muddat to‘lov tasdiqlangan kundan boshlanadi. Ayrim lavozim yoki smenada u uzoqroq bo‘lishi mumkin, bu siz bilan yozma kelishiladi.</p>
-<div class="no"><h3>Ishga olishlariga kafolat yo‘q</h3><p>Qarorni kompaniya qiladi. Intervyudan o‘ta olmaslik pulni qaytarishga asos bo‘lmaydi, shuning uchun tayyorgarlikka jiddiy qarang. <a href="https://sammakh.github.io/interviewhub-app/oferta.html">To‘liq shartlar: ommaviy oferta</a></p></div>
-</div></section>
-
-<section id="savollar" style="padding-top:0"><div class="w faq">
+<section id="savollar"><div class="w faq">
 <h2>Ko‘p so‘raladigan savollar</h2>
 <div>
-<details open><summary>Tajribam yo‘q. Bo‘ladimi?</summary><p>Ro‘yxatdan o‘tishda tajriba shart emas, botda "Yo‘q" deb javob berasiz. Lekin har kompaniyaning o‘z talabi bor, qaysi lavozim mosligini bepul konsultatsiyada aniqlaymiz.</p></details>
-<details><summary>Qachon va qanday to‘layman?</summary><p>Skriningdan o‘tib, lavozimlarni tanlaganingizdan keyin. To‘lov 100% oldindan, ilovadagi to‘lov usuli orqali so‘mda. Tasdiqlangach, bot xabar yuboradi.</p></details>
-<details><summary>Birinchi intervyudanoq ishga olishsa-chi?</summary><p>Qolgan intervyular avtomatik tashkil qilinmaydi. Ularni to‘lov kunidan boshlab 30 kun ichida Telegram orqali yozma so‘rashingiz mumkin. So‘ramasangiz, puli qaytarilmaydi.</p></details>
-<details><summary>Intervyuga bora olmay qolsam?</summary><p>Rozilik berib, uzrsiz kelmasangiz, o‘sha intervyuni bir marta bepul qayta tashkil qilamiz. Keyingi safar u o‘tkazilgan hisoblanadi.</p></details>
-<details><summary>Uydagilar bilan maslahatlashmoqchiman</summary><p>To‘g‘ri qilasiz. Ularga shu sahifani va <a href="https://sammakh.github.io/interviewhub-app/oferta.html">ofertani</a> ko‘rsating. Savollari bo‘lsa, Telegram’da <a href="https://t.me/Interviewhub_uz">@Interviewhub_uz</a> ga yozing.</p></details>
+<details open><summary>Rostdan ham kurs kerak emasmi?</summary><p>Ko‘p kompaniya kurs so‘ramaydi. Lekin lavozim ishini umuman bilmasdan borish xato, ayrim e’lonlarda soha bilimi so‘ralgan. Shuning uchun uzoq kurs o‘rniga aynan intervyuga qisqa tayyorgarlik beramiz.</p></details>
+<details><summary>Tajribam yo‘q. Bo‘ladimi?</summary><p>Ha, ro‘yxatdan o‘tishda tajriba shart emas. Qaysi lavozim mosligini bepul konsultatsiyada aniqlaymiz.</p></details>
+<details><summary>Ingliz tilim qanday bo‘lishi kerak?</summary><p>E’lonlarning ko‘pi kuchli B2 yoki C1 so‘raydi, B2 yetadiganlari ham bor. Botdagi qisqa video orqali darajangizni ko‘ramiz.</p></details>
+<details><summary>Ishga olishlariga kafolat bormi?</summary><p>Yo‘q, qarorni kompaniya qiladi. Biz intervyuni tashkil qilamiz va sizni unga tayyorlaymiz.</p></details>
+<details><summary>Bu bepulmi?</summary><p>Ro‘yxatdan o‘tish va konsultatsiya bepul. Intervyu tashkil qilish pullik xizmat, shartlarini botda to‘lovdan oldin ko‘rasiz.</p></details>
 </div></div></section>
 
-<section class="red end"><div class="w"><div><h2>Birinchi qadam: 9 ta savol</h2><p>Telegram’da, bepul, 3–4 daqiqa.</p></div>
+<section class="red end"><div class="w"><div><h2>Kursga emas, intervyuga tayyorlaning</h2><p>Birinchi qadam: botda 9 ta savol. Bepul, 3–4 daqiqa.</p></div>
 <a class="btn" data-bot href="https://t.me/interviewhub_bot?start=sayt">@interviewhub_bot’ni ochish</a></div></section>
 </main>
 
 <footer class="dark"><div class="w">
 <a class="logo" href="#boshi"><i>ih</i>interview hub</a>
-<nav aria-label="Aloqa"><a href="https://t.me/Interviewhub_uz">Telegram</a><a href="https://www.instagram.com/interview.hubuz/">Instagram</a><a href="https://sammakh.github.io/interviewhub-app/oferta.html">Ommaviy oferta</a><a href="xarita.html">Xarita</a></nav>
-<p>YaTT Olimov Abdulbosit Alijon o‘g‘li. Guvohnoma № 7665680. Toshkent shahri, Olmazor tumani, Sag‘bon ko‘chasi, 29-tupik, 13A-uy.</p>
+<nav aria-label="Aloqa"><a href="https://t.me/Interviewhub_uz">Telegram</a><a href="https://www.instagram.com/interview.hubuz/">Instagram</a><a href="xarita.html">Xarita</a></nav>
 </div></footer>
 
 <dialog id="dlg" aria-label="Lavozim haqida video"><button id="x">Yopish</button><video id="v" controls playsinline></video></dialog>
 
-<script src="../pricing.js"></script>
 <script>
 {
-// Narxlar ../pricing.js dan olinadi, bu yerda qayta yozilmaydi.
-const INFO={
- accounting:['accounting','Invoice yuborish, to‘lovlarni kuzatish va hisob-kitob.'],
- updater:['update','Yuk qayerdaligini kuzatish va brokerga xabar berish.'],
- safety:['safety','Haydovchi hujjatlari va xavfsizlik qoidalari nazorati.'],
- dispatch_bt:['dispatch','Yuk topish, narx kelishish, haydovchini yo‘lga chiqarish.'],
- fleet:['fleet','Truck’lar holati, ta’mir va texnik xizmat nazorati.'],
- eld:['eld','Haydovchilarning ish soatlarini nazorat qilish.'],
- sales:['sales','Kompaniyalarga ELD, fuel card va MC sotish.'],
- recruiting:['recruiting','Kompaniyaga haydovchi topish va yollash.']};
-const {POSITIONS,MAX_POSITIONS,quote}=window.PRICING,$=i=>document.getElementById(i);
-const som=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0')+" so‘m";
-let picks=[];
-$('jobs').innerHTML=POSITIONS.map(p=>{const[f,d]=INFO[p.id];return `<article class="job" data-id="${p.id}"><button class="vid" data-v="${f}" aria-label="${p.name}: videoni ko‘rish"><img src="poster/${f}.jpg" alt="" width="600" height="480" loading="lazy"><span>Video</span></button><div><h3>${p.name}</h3><p>${d}</p></div><p class="pr">${som(p.price)}</p><button class="add">Tanlash</button></article>`}).join('');
-const draw=()=>{
- const full=picks.length>=MAX_POSITIONS;
- document.querySelectorAll('.job').forEach(c=>{const on=picks.includes(c.dataset.id),b=c.querySelector('.add');c.classList.toggle('on',on);b.textContent=on?'Tanlandi ✓':'Tanlash';b.setAttribute('aria-pressed',on);b.disabled=full&&!on});
- const q=picks.length?quote(picks):null;
- $('total').textContent=som(q?q.total:0);
- $('picked').textContent=q?q.positions.join(' + ')+(full?'. Shu lavozimlarni botdagi ilovada ham belgilang.':`. Yana ${MAX_POSITIONS-picks.length} ta tanlashingiz mumkin.`):'Hali lavozim tanlanmadi.';
-};
+// [yoqadigan ish, lavozim, fayl, izoh, xaritadagi e'lonlar soni]
+const LIKES=[
+ ['Savdolashish','Dispatch','dispatch','Yuk topadi, narxni kelishadi, haydovchini yo‘lga chiqaradi.',35],
+ ['Raqamlar','Accounting','accounting','Invoice yuboradi, to‘lovlarni kuzatadi, hisob-kitob qiladi.',18],
+ ['Odamlar bilan gaplashish','Recruiting','recruiting','Kompaniyaga haydovchi topadi va ishga oladi.',94],
+ ['Hammasi nazoratda bo‘lishi','Updater','update','Yuk qayerdaligini kuzatadi va brokerga xabar beradi.',66],
+ ['Hujjat va tartib','Safety','safety','Haydovchi hujjatlari va xavfsizlik qoidalarini nazorat qiladi.',36],
+ ['Muammoni tez hal qilish','Fleet','fleet','Truck buzilsa, uni yo‘lga qaytaradi: ta’mir va texnik xizmat.',48],
+ ['Aniqlik va texnologiya','ELD','eld','Haydovchilarning ish soatlarini dasturda nazorat qiladi.',27],
+ ['Sotish va natija','Sales','sales','Kompaniyalarga ELD, fuel card va MC sotadi.',14]];
+const $=i=>document.getElementById(i);
+$('dots').innerHTML=Array.from({length:375},(_,i)=>`<i${[58,131,209,266,342].includes(i)?' class="k"':''}></i>`).join('');
+$('likes').innerHTML=LIKES.map((l,i)=>`<li><button data-i="${i}">${l[0]}</button></li>`).join('');
+let cur=0;
+const show=i=>{cur=i;const[,n,f,d,c]=LIKES[i];$('pi').src=`poster/${f}.jpg`;$('pn').textContent=n;$('pd').textContent=d;$('pc').textContent=`Xaritada shu lavozim bo‘yicha ${c} ta e’lon bor.`;$('vid').setAttribute('aria-label',n+': videoni ko‘rish');[...$('likes').querySelectorAll('button')].forEach((b,k)=>b.setAttribute('aria-pressed',k==i))};
+$('likes').onclick=e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i);if(innerWidth<=800)document.querySelector('.res').scrollIntoView({block:'center'})}};
+show(0);
 const dlg=$('dlg'),v=$('v');
-$('jobs').onclick=e=>{
- const s=e.target.closest('.vid'),a=e.target.closest('.add');
- if(s){v.src='../reels/'+s.dataset.v+'.mp4';dlg.showModal();v.play().catch(()=>{})}
- if(a){const id=a.closest('.job').dataset.id;picks=picks.includes(id)?picks.filter(x=>x!==id):[...picks,id];draw()}
-};
+$('vid').onclick=()=>{v.src='../reels/'+LIKES[cur][2]+'.mp4';dlg.showModal();v.play().catch(()=>{})};
 $('x').onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
 dlg.addEventListener('close',()=>{v.pause();v.removeAttribute('src');v.load()});
-draw();
 // bosh sahna va yo'l: hammasi sahifa aylanishiga bog'langan
 const story=$('boshi'),beats=[...document.querySelectorAll('.beat')],ways=[...$('ways').children],still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const hour=z=>+new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',hourCycle:'h23'}).format(new Date());
