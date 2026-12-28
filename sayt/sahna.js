@@ -48,7 +48,13 @@ const key=(arr,p)=>{let i=0;while(i<arr.length-2&&p>arr[i+1][0])i++;return[arr[i
 
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}
 
+// siqilgan nusxa birinchi; eski brauzer siqilganini ocholmasa, oddiysi
+async function yuk(f){const u=x=>fetch(new URL(x,import.meta.url)).then(r=>{if(!r.ok)throw Error(x);return r});
+ if(self.DecompressionStream)try{const b=await(await u(f+'.gz')).arrayBuffer(),h=new Uint8Array(b,0,2);return h[0]==31&&h[1]==139?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b}catch(e){}
+ return(await u(f)).arrayBuffer()}
+
 export async function sahna(canvas,{tinch=false,mashina}={}){
+ const model=yuk('truck.bin');model.catch(()=>{});
  const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
  try{await Promise.race([Promise.all(['500 40px "Bodoni Moda"','italic 500 40px "Bodoni Moda"','40px "Pinyon Script"','700 40px Manrope','600 40px Poppins'].map(f=>document.fonts.load(f,'Oʻz'))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
@@ -81,11 +87,11 @@ export async function sahna(canvas,{tinch=false,mashina}={}){
  const setSky=p=>{let i=0;while(i<SKY.length-2&&p>SKY[i+1].p)i++;const a=SKY[i],b=SKY[i+1],k=ss(a.p,b.p,p);
   [U.top,U.mid,U.hor,U.sunC].forEach((u,j)=>u.value.copy(a.c[j]).lerp(b.c[j],k));U.sunD.value.copy(a.d).lerp(b.d,k).normalize();U.sunS.value=mix(a.s,b.s,k);U.cl.value=mix(a.q,b.q,k)};
  setSky(.4);
- {const pm=new T.PMREMGenerator(R),e=new T.Scene();e.add(sky);const l=new T.Mesh(new T.BoxGeometry(200,8,8),new T.MeshBasicMaterial({color:'#ffe2c4'}));l.position.set(0,190,60);e.add(l);S.environment=pm.fromScene(e,.01,.1,900).texture;S.add(sky);pm.dispose()}
+ {const pm=new T.PMREMGenerator(R),e=new T.Scene();e.add(sky);const lm=new T.MeshBasicMaterial({color:'#ffe2c4'});for(const[w,h,d,x,y,z]of[[200,8,8,0,190,60],[8,14,260,-170,95,-40],[8,10,260,170,120,-20],[150,10,8,0,70,-200]]){const l=new T.Mesh(new T.BoxGeometry(w,h,d),lm);l.position.set(x,y,z);e.add(l)}S.environment=pm.fromScene(e,.01,.1,900).texture;S.add(sky);pm.dispose()}
 
  /* ---------- yo‘l ---------- */
  const yol=new T.Group();S.add(yol);
- const sun=new T.DirectionalLight('#ffb27a',3),hemi=new T.HemisphereLight('#8ea2d8','#1a120e',.5);yol.add(sun,sun.target,hemi);
+ const sun=new T.DirectionalLight('#ffb27a',3),hemi=new T.HemisphereLight('#8ea2d8','#1a120e',.5),yonchiroq=new T.DirectionalLight('#ffd9c4',1);yonchiroq.position.set(-26,18,-24);yol.add(yonchiroq,yonchiroq.target,sun,sun.target,hemi);
  const ground=new T.Mesh(new T.PlaneGeometry(700,900).rotateX(-Math.PI/2),new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
   vertexShader:'varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',
   fragmentShader:`varying vec3 w;uniform float dist,wet;${SKYF}
@@ -120,75 +126,58 @@ export async function sahna(canvas,{tinch=false,mashina}={}){
  ground.renderOrder=1;yol.add(ground);
 
  /* ---------- truck ---------- */
+ // model Blender'da yasalgan (truck.bin): material bo‘yicha guruhlar, uchlarda soya (AO) bilan
  const M={
-  bo:new T.MeshStandardMaterial({color:'#2a0a0f',metalness:.75,roughness:.24}),
-  qo:new T.MeshStandardMaterial({color:'#0b0b0d',metalness:.4,roughness:.55}),
-  xr:new T.MeshStandardMaterial({color:'#d8d8dc',metalness:1,roughness:.16}),
-  oy:new T.MeshStandardMaterial({color:'#05070a',metalness:.9,roughness:.06}),
-  sh:new T.MeshStandardMaterial({color:'#0a0a0a',roughness:.85}),
-  tr:new T.MeshStandardMaterial({color:'#8f1420',metalness:.1,roughness:.55}),
-  am:new T.MeshBasicMaterial({color:col('#ff9a3c').multiplyScalar(2.4)}),
-  qi:new T.MeshBasicMaterial({color:col('#ff1c14').multiplyScalar(2.4)}),
-  oq:new T.MeshBasicMaterial({color:col('#fff0d6').multiplyScalar(5)})};
- const truck=new T.Group(),bx=(m,w,h,d,x,y,z,rx=0)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),M[m]);o.position.set(x,y,z);o.rotation.x=rx;truck.add(o);return o};
- const profil=(pts,w,m,bev=.09)=>{const s=new T.Shape();pts.forEach((q,i)=>i?q.length>2?s.quadraticCurveTo(q[0],q[1],q[2],q[3]):s.lineTo(q[0],q[1]):s.moveTo(q[0],q[1]));
-  const g=new T.ExtrudeGeometry(s,{depth:w-bev*2,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:4,curveSegments:14});g.translate(0,0,-(w-bev*2)/2);g.rotateY(Math.PI/2);const o=new T.Mesh(g,m);truck.add(o);return o};
- // rotateY(+90°): shakl x o‘qi -> -z. Shuning uchun oldga qaragan nuqtalar musbat x.
- profil([[1.1,.62],[1.1,3.95],[2.5,4.0,3.45,3.5],[4.2,3.12],[4.45,2.98],[5.25,2.12],[6.7,1.98,7.05,1.55],[7.2,1.0],[7.2,.62]],2.1,M.bo,.12); // kabina va kapot
- profil([[6.2,.42],[6.2,.9],[7.4,.9],[7.5,.8],[7.5,.52],[7.4,.42]],2.42,M.bo,.08); // bamper
- bx('xr',1.5,.05,.06,0,.74,-7.6);
- bx('qo',1.3,.8,.12,0,1.3,-7.32,-.16);for(let i=0;i<8;i++)bx('xr',1.2,.024,.05,0,.98+i*.092,-7.43+i*.0148);
- for(const s of[-1,1]){bx('xr',.05,.84,.1,s*.66,1.3,-7.37,-.16);
-  bx('oq',.4,.13,.06,s*.9,1.22,-7.3);bx('oq',.3,.05,.06,s*.95,1.08,-7.32);bx('am',.1,.1,.06,s*1.13,1.2,-7.26);bx('oq',.2,.07,.05,s*.98,.6,-7.6);
-  bx('oy',.02,.62,.86,s*1.065,2.62,-3.95);bx('oy',.02,.5,.5,s*1.065,2.62,-2.5);
-  bx('qo',.2,.62,.12,s*1.42,2.45,-4.85);bx('xr',.5,.03,.03,s*1.2,2.72,-4.85);bx('xr',.5,.03,.03,s*1.2,2.2,-4.85);
-  const st=new T.Mesh(new T.CylinderGeometry(.075,.075,2.9,14),M.xr);st.position.set(s*1.2,2.75,-.95);truck.add(st);
-  const tk=new T.Mesh(new T.CylinderGeometry(.33,.33,1.7,20),M.xr);tk.rotation.x=Math.PI/2;tk.position.set(s*1.0,.75,-3.0);truck.add(tk);
-  bx('qo',.1,.12,1.8,s*1.24,1.16,-3);
-  const fd=new T.Mesh(new T.TorusGeometry(.64,.13,10,24,Math.PI),M.bo);fd.rotation.y=Math.PI/2;fd.scale.z=1.6;fd.position.set(s*1.05,.56,-6);truck.add(fd)}
- {const w=new T.Mesh(new T.BoxGeometry(1.86,1.06,.03),M.oy);w.position.set(0,2.6,-4.93);w.rotation.x=Math.PI/2-.82-.02-.0;w.rotation.x=-(Math.PI/2-.822)*-1;truck.add(w)}
- bx('qo',2.05,.1,.4,0,3.12,-4.62,.3);
- for(let i=-2;i<=2;i++)bx('am',.13,.06,.08,i*.4,3.42,-3.72);
- bx('qo',.9,.28,16.5,0,.92,6.5);bx('qo',.9,.25,6,0,.75,-2);
- // furgon
- const lent=canvasTex(2048,372,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#a51a27');g.addColorStop(1,'#7c0f1a');c.fillStyle=g;c.fillRect(0,0,w,h);
-  for(let x=0;x<w;x+=32){c.fillStyle='rgba(0,0,0,.20)';c.fillRect(x,0,2,h);c.fillStyle='rgba(255,255,255,.05)';c.fillRect(x+2,0,2,h)}
+  boyoq:new T.MeshPhysicalMaterial({color:'#8a0f1c',metalness:.35,roughness:.4,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.5}),
+  xrom:new T.MeshStandardMaterial({color:'#e4e5e8',metalness:1,roughness:.12,envMapIntensity:1.7}),
+  alyu:new T.MeshStandardMaterial({color:'#a9abb0',metalness:1,roughness:.36}),
+  oyna:new T.MeshPhysicalMaterial({color:'#06080b',metalness:.1,roughness:.08,clearcoat:1,clearcoatRoughness:.03}),
+  qora:new T.MeshStandardMaterial({color:'#0d0d0f',roughness:.55}),
+  chuqur:new T.MeshStandardMaterial({color:'#040405',roughness:.95}),
+  rezina:new T.MeshStandardMaterial({color:'#121213',roughness:.86}),
+  yon:new T.MeshPhysicalMaterial({color:'#7c101b',metalness:.1,roughness:.5,clearcoat:.35,clearcoatRoughness:.25}),
+  kul:new T.MeshStandardMaterial({color:'#3a3b3f',metalness:.6,roughness:.5}),
+  sariq:new T.MeshBasicMaterial({color:'#ff9a3c'}),qizil:new T.MeshBasicMaterial({color:'#ff1c14'}),oq:new T.MeshBasicMaterial({color:'#fff0d6'})};
+ for(const n in M)if(!M[n].isMeshBasicMaterial)M[n].vertexColors=true;
+ const truck=new T.Group(),wheels=[],QORA=new T.MeshStandardMaterial({color:'#0b0b0d',metalness:.4,roughness:.55}),SARIQ=new T.MeshBasicMaterial({color:'#ff9a3c'});
+ const GIL={g1:[-5.93].flatMap(z=>[[1.03,z],[-1.03,z]]),g2:[-1.78,-.42,12.4,13.75].flatMap(z=>[[1.12,z],[-1.12,z]])};
+ {const buf=await model,dv=new DataView(buf),n=dv.getUint32(0,true),bosh0=4+n;
+  for(const[g,m,nv,ni,o]of JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)))){
+   const P=new Float32Array(nv*3),N=new Float32Array(nv*3),A=new Float32Array(nv*3);
+   for(let i=0,q=bosh0+o;i<nv;i++,q+=12){const a=Math.pow(dv.getUint16(q+6,true)/252,1.25);for(let k=0;k<3;k++){P[i*3+k]=dv.getInt16(q+k*2,true)/32767*16;N[i*3+k]=dv.getInt8(q+8+k)/126;A[i*3+k]=a}}
+   const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));G.setAttribute('normal',new T.BufferAttribute(N,3));G.setAttribute('color',new T.BufferAttribute(A,3));G.setIndex(new T.BufferAttribute(new Uint16Array(buf.slice(bosh0+o+nv*12,bosh0+o+nv*12+ni*2)),1));
+   if(g=='body')truck.add(new T.Mesh(G,M[m]));else{const w=new T.InstancedMesh(G,M[m],GIL[g].length);w.frustumCulled=false;w.userData.j=GIL[g];truck.add(w);wheels.push(w)}}}
+ // furgon yon devori
+ const lent=canvasTex(2048,372,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8f1521');g.addColorStop(.12,'#a51a27');g.addColorStop(.75,'#8d1420');g.addColorStop(1,'#6a0c15');c.fillStyle=g;c.fillRect(0,0,w,h);
   c.fillStyle='#f6ead9';c.font='600 150px Poppins, sans-serif';c.textBaseline='middle';c.textAlign='center';c.fillText('interview hub',w/2,h*.5);
-  for(let x=0;x<w;x+=64){c.fillStyle=x/64%2?'#e9e4dc':'#d11f1f';c.fillRect(x,h-10,64,8)}});
- const yon=new T.MeshStandardMaterial({map:lent,metalness:.05,roughness:.62});
- {const o=new T.Mesh(new T.BoxGeometry(2.6,2.9,16),[yon,yon,M.tr,M.qo,M.tr,M.tr]);o.position.set(0,2.62,7.6);truck.add(o)}
- for(const s of[-1,1]){bx('xr',.06,.09,16.02,s*1.3,4.06,7.6);bx('xr',.06,.12,16.02,s*1.3,1.2,7.6);bx('xr',.07,2.9,.07,s*1.3,2.62,-.4);
-  for(let i=0;i<6;i++)bx('am',.03,.05,.12,s*1.335,1.2,.4+i*2.9);bx('am',.03,.05,.12,s*1.335,4.04,-.2);
-  bx('qi',.32,.12,.05,s*.95,1.08,15.64);bx('qi',.1,.07,.05,s*1.15,4.0,15.62);bx('qo',.04,.75,7,s*1.2,.78,5.6)}
- for(let i=-1;i<=1;i++)bx('qi',.12,.06,.05,i*.22,4.0,15.62);
- bx('xr',.03,2.7,.04,0,2.6,15.62);for(const x of[-.35,.35])bx('xr',.035,2.6,.05,x,2.6,15.63);
- bx('qo',2.3,.1,.1,0,.55,15.5);
- const wg=new T.CylinderGeometry(.52,.52,.34,30).rotateZ(Math.PI/2),hg=new T.CylinderGeometry(.27,.3,.36,20).rotateZ(Math.PI/2),wheels=[];
- for(const z of[-6,-1.75,-.45,12.4,13.75])for(const s of[-1,1])for(const[g,m]of[[wg,M.sh],[hg,M.xr]]){const o=new T.Mesh(g,m);o.position.set(s*1.06,.52,z);truck.add(o);wheels.push(o)}
- // bir xil material bitta chaqiruvda chizilsin
- {const by=new Map();truck.updateMatrixWorld(true);[...truck.children].forEach(o=>{if(Array.isArray(o.material)||wheels.includes(o))return;const g=(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld);by.has(o.material)||by.set(o.material,[]);by.get(o.material).push(g);truck.remove(o)});
-  by.forEach((gs,m)=>{const g=new T.BufferGeometry();for(const[n,k]of[['position',3],['normal',3]]){const a=new Float32Array(gs.reduce((q,x)=>q+x.attributes[n].array.length,0));let i=0;gs.forEach(x=>{a.set(x.attributes[n].array,i);i+=x.attributes[n].array.length});g.setAttribute(n,new T.BufferAttribute(a,k))}truck.add(new T.Mesh(g,m))})}
+  for(let x=0;x<w;x+=64){c.fillStyle=x/64%2?'#e9e4dc':'#d11f1f';c.fillRect(x,h-9,64,7)}});
+ const qovur=canvasTex(1024,64,(c,w,h)=>{c.fillStyle='#808080';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=32){const g=c.createLinearGradient(x,0,x+8,0);g.addColorStop(0,'#808080');g.addColorStop(.5,'#fff');g.addColorStop(1,'#808080');c.fillStyle=g;c.fillRect(x,0,8,h);c.fillStyle='#d0d0d0';for(let y=5;y<h;y+=9)c.fillRect(x+15,y,2,2)}});
+ const yon=new T.MeshPhysicalMaterial({map:lent,bumpMap:qovur,bumpScale:.7,metalness:0,roughness:.72,specularIntensity:.18,envMapIntensity:1.5});
+ {const o=new T.Mesh(new T.BoxGeometry(2.6,2.88,15.95),[yon,yon,M.chuqur,M.chuqur,M.chuqur,M.chuqur]);o.position.set(0,2.61,7.6);truck.add(o)}
+ M.chuqur.vertexColors=true;
+ // g‘ildirak ostidagi va kuzov tagidagi yumshoq soya
+ {const t=canvasTex(128,512,(c,w,h)=>{c.filter='blur(12px)';c.fillStyle='rgba(0,0,0,.95)';c.fillRect(26,24,w-52,h-48)});const o=new T.Mesh(new T.PlaneGeometry(4.6,25.4).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:t,color:'#000',transparent:true,depthWrite:false,opacity:.8}));o.position.set(0,.012,4.05);o.renderOrder=2;yol.add(o)}
  // yorug‘lik
  const nur=canvasTex(128,128,(c)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(255,255,255,.55)');g.addColorStop(.35,'rgba(255,255,255,.13)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,128,128)});
  const glows=[],glow=(c,s,x,y,z,k,par=truck)=>{const o=new T.Sprite(new T.SpriteMaterial({map:nur,color:c,blending:T.AdditiveBlending,depthWrite:false,transparent:true}));o.scale.setScalar(s);o.position.set(x,y,z);o.userData={k,s};o.renderOrder=3;par.add(o);glows.push(o);return o};
- const faro=[-1,1].map(s=>glow('#ffe3b8',5.5,s*.92,1.2,-7.6,'f'));
- for(const s of[-1,1]){glow('#ff2a1c',2,s*.95,1.08,15.8,'t');glow('#ff2a1c',.7,s*1.15,4,15.75,'t');for(let i=0;i<6;i++)glow('#ff9a3c',.55,s*1.42,1.2,.4+i*2.9,'t')}
- for(let i=-2;i<=2;i++)glow('#ff9a3c',.7,i*.4,3.44,-3.85,'t');
+ const faro=[-1,1].map(s=>glow('#ffe3b8',3.6,s*.9,1.36,-7.75,'f'));
+ for(const s of[-1,1]){glow('#ff2a1c',1.8,s*1.06,1.02,15.8,'t');glow('#ff2a1c',.6,s*.35,4.05,15.75,'t');for(let i=0;i<7;i++)glow('#ff9a3c',.45,s*1.42,1.17,.11+i*2.5,'t')}
+ for(let i=-2;i<=2;i++)glow('#ff9a3c',.5,i*.31,3.45,-3.8,'t');
  const konus=[-1,1].map(s=>{const g=new T.ConeGeometry(2.6,20,40,1,true);g.translate(0,-10,0);g.rotateX(Math.PI/2);const o=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{k:{value:1}},
    vertexShader:'varying float a,e;void main(){a=-position.z/20.;vec4 q=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);e=abs(dot(n,normalize(q.xyz)));gl_Position=projectionMatrix*q;}',
    fragmentShader:'uniform float k;varying float a,e;void main(){gl_FragColor=vec4(vec3(1.,.85,.62)*pow(1.-a,2.6)*pow(e,1.7)*.22*k,1.);}'}));
-  o.position.set(s*.92,1.2,-7.4);o.rotation.x=-.035;o.renderOrder=3;truck.add(o);return o});
+  o.position.set(s*.87,1.36,-7.1);o.rotation.x=-.035;o.renderOrder=3;truck.add(o);return o});
  yol.add(truck);
  // ho‘l asfaltdagi aks
  const aks=truck.clone();aks.scale.y=-1;yol.add(aks);
  const gl2=[];aks.traverse(o=>{if(o.isSprite){o.material=o.material.clone();o.scale.y*=2.2;gl2.push(o)}if(o.material&&o.material.uniforms)o.visible=false;o.renderOrder=0});
- const wh2=aks.children.filter(o=>o.geometry===wg||o.geometry===hg);
+ aks.children.forEach((o,i)=>{if(o.isInstancedMesh)o.instanceMatrix=truck.children[i].instanceMatrix});
 
  // yo‘l cheti: ustun, to‘siq, qarshi harakat
- const dum=new T.Object3D(),N1=60,post=new T.InstancedMesh(new T.BoxGeometry(.09,.8,.09),M.qo,N1*2),refl=new T.InstancedMesh(new T.BoxGeometry(.07,.09,.03),M.am,N1*2);
+ const dum=new T.Object3D(),N1=60,post=new T.InstancedMesh(new T.BoxGeometry(.09,.8,.09),QORA,N1*2),refl=new T.InstancedMesh(new T.BoxGeometry(.07,.09,.03),SARIQ,N1*2);
  const rails=[-1,1].map(s=>{const o=new T.Mesh(new T.BoxGeometry(.05,.28,520),new T.MeshStandardMaterial({color:'#8d8f96',metalness:.8,roughness:.4}));o.position.set(-1.9+s*9.3,.72,-60);yol.add(o);return o});
  post.frustumCulled=refl.frustumCulled=false;yol.add(post,refl);
- const NP=9,pole=new T.InstancedMesh(new T.BoxGeometry(.16,9,.16),M.qo,NP),arm=new T.InstancedMesh(new T.BoxGeometry(3,.1,.1),M.qo,NP),lamp=Array.from({length:NP},()=>glow('#ffb56b',4.5,0,0,0,'l',yol));
+ const NP=9,pole=new T.InstancedMesh(new T.BoxGeometry(.16,9,.16),QORA,NP),arm=new T.InstancedMesh(new T.BoxGeometry(3,.1,.1),QORA,NP),lamp=Array.from({length:NP},()=>glow('#ffb56b',4.5,0,0,0,'l',yol));
  pole.frustumCulled=arm.frustumCulled=false;yol.add(pole,arm);
  const cars=Array.from({length:5},(_,i)=>({z:-80-i*95,a:[glow('#fff1da',2.6,0,0,0,'c',yol),glow('#fff1da',2.6,0,0,0,'c',yol)]}));
 
@@ -201,8 +190,8 @@ export async function sahna(canvas,{tinch=false,mashina}={}){
    c.fillStyle='#f4f8f0';c.textAlign='left';c.font='500 270px "Bodoni Moda", serif';c.fillText(b[0],52,336);const x=52+c.measureText(b[0]).width+42;
    let fs=66;c.font=`700 ${fs}px Manrope, sans-serif`;while(Math.max(c.measureText(b[1]).width,c.measureText(b[2]).width)>w-x-44)c.font=`700 ${--fs}px Manrope, sans-serif`;c.fillText(b[1],x,296);c.fillText(b[2],x,296+fs*1.32)});
   const m=new T.MeshBasicMaterial({map:t,transparent:true}),p=new T.Mesh(new T.PlaneGeometry(9.4,4.39),m);p.position.set(-1.9,8.1,.25);p.renderOrder=2;g.add(p);
-  const B=(w,h,d,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),M.qo);o.position.set(x,y,z);g.add(o)};
-  for(const s of[-1,1])for(const z of[-.5,0])B(.2,9.6,.2,-1.9+s*10,4.8,z);for(const y of[7.2,9])for(const z of[-.5,0])B(20.2,.14,.14,-1.9,y,z);for(let i=0;i<14;i++){const o=new T.Mesh(new T.BoxGeometry(.07,2.3,.07),M.qo);o.position.set(-11.2+i*1.43,8.1,-.5);o.rotation.z=(i%2?1:-1)*.66;g.add(o)}
+  const B=(w,h,d,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),QORA);o.position.set(x,y,z);g.add(o)};
+  for(const s of[-1,1])for(const z of[-.5,0])B(.2,9.6,.2,-1.9+s*10,4.8,z);for(const y of[7.2,9])for(const z of[-.5,0])B(20.2,.14,.14,-1.9,y,z);for(let i=0;i<14;i++){const o=new T.Mesh(new T.BoxGeometry(.07,2.3,.07),QORA);o.position.set(-11.2+i*1.43,8.1,-.5);o.rotation.z=(i%2?1:-1)*.66;g.add(o)}
   g.userData.m=m;yol.add(g);return g});
 
  /* ---------- sertifikat ---------- */
@@ -289,18 +278,18 @@ export async function sahna(canvas,{tinch=false,mashina}={}){
    const D=m?34:19;let dw=0;signs.forEach((g,i)=>{const u=(p-6.35-i*.85)/.85;const d=u<.45?mix(260,D,1-Math.pow(1-clamp(u/.45),2.6)):u<.8?D-(u-.45)*5:mix(D-1.75,-14,Math.pow(clamp((u-.8)/.3),2));g.visible=u>-.02&&u<1.12;g.position.z=26-d;const n=ss(150,30,d);g.userData.m.color.setScalar(.22+n*.95);if(u>.3&&u<.85)dw=Math.max(dw,ss(.3,.42,u)*(1-ss(.76,.85,u)))});
    sp=mix(sp,tinch?0:mix(26,5,dw),Math.min(1,dt*2.5));dist+=sp*dt;U.dist.value=dist;
    const js=p>2?1:mix(.15+.85*j,1,k);const li=Math.max(.02,dark);
-   sun.position.copy(U.sunD.value).multiplyScalar(40);sun.color.copy(U.sunC.value);sun.intensity=2.1*U.sunS.value*li;hemi.intensity=.55*li;S.environmentIntensity=(.25+.75*U.sunS.value)*li;
+   sun.position.copy(U.sunD.value).multiplyScalar(40);sun.color.copy(U.sunC.value);sun.intensity=2.1*U.sunS.value*li;hemi.intensity=.7*li;yonchiroq.intensity=1.15*li*(.35+.65*U.sunS.value);S.environmentIntensity=(.25+.75*U.sunS.value)*li;
    truck.position.y=tinch?0:Math.sin(now*9)*.006+Math.sin(now*2.1)*.01;aks.position.y=-truck.position.y;
    const zz=p<2.45&&k<1?js:1;
    faro.forEach(o=>{const f=C.position.z<-7?1:.25;o.material.opacity=f*zz*(dark<.03?1:Math.max(.0,Math.min(1,dark*3)));o.scale.setScalar(o.userData.s*(.8+.35*zz))});
    konus.forEach(o=>{o.material.uniforms.k.value=zz*Math.min(1,dark*2+.4*(1-k))*(C.position.z<-9?.55:1.3)});
    const tl=clamp(dark*1.6)*(p<2.45?ss(.3,1,k):1);glows.forEach(o=>{if(o.userData.k=='t')o.material.opacity=tl*.85});
    gl2.forEach((o,i)=>{const src=glows[i];if(src)o.material.opacity=src.material.opacity*.8});
-   M.oq.color.set('#fff0d6').multiplyScalar(5*zz*Math.max(dark,1-k));M.am.color.set('#ff9a3c').multiplyScalar(2.4*tl);M.qi.color.set('#ff1c14').multiplyScalar(2.4*tl);
-   const wr=-dist/.52;wheels.forEach(o=>o.rotation.x=wr);wh2.forEach(o=>o.rotation.x=wr);
+   M.oq.color.set('#fff0d6').multiplyScalar(3.2*zz*Math.max(dark,1-k));M.sariq.color.set('#ff6a12').multiplyScalar(1.5*tl);SARIQ.color.copy(M.sariq.color);M.qizil.color.set('#ff1c14').multiplyScalar(2*tl);
+   const wr=-dist/.52;wheels.forEach(w=>{w.userData.j.forEach(([x,z],i)=>{dum.position.set(x,.52,z);dum.rotation.set(wr,x<0?Math.PI:0,0);dum.updateMatrix();w.setMatrixAt(i,dum.matrix)});w.instanceMatrix.needsUpdate=true});dum.rotation.set(0,0,0);
    for(let i=0;i<N1;i++)for(const s of[0,1]){const z=40-((i*8-dist%8+8)%(N1*8));dum.position.set(-1.9+(s?9.35:-9.35),.4,z);dum.updateMatrix();post.setMatrixAt(i*2+s,dum.matrix);dum.position.set(-1.9+(s?9.3:-9.3),.95,z);dum.updateMatrix();refl.setMatrixAt(i*2+s,dum.matrix)}
    post.instanceMatrix.needsUpdate=refl.instanceMatrix.needsUpdate=true;
-   const PZ=48,ny=ss(1.2,1.7,p)*dark;for(let i=0;i<NP;i++){const z=60-((i*PZ+(NP*PZ)-dist%(NP*PZ))%(NP*PZ));dum.position.set(9.6,4.5,z);dum.updateMatrix();pole.setMatrixAt(i,dum.matrix);dum.position.set(8.2,9,z);dum.updateMatrix();arm.setMatrixAt(i,dum.matrix);lamp[i].position.set(6.8,8.9,z);lamp[i].material.opacity=ny*.8}
+   const chap=p<.6||p>8.98,us=Math.max(.001,ss(.02,.14,Math.abs(p-(p<4?.6:8.98)))),px0=chap?-13.4:9.6,qo=chap?-1:1,PZ=48,ny=ss(1.2,1.7,p)*dark;for(let i=0;i<NP;i++){const z=60-((i*PZ+(NP*PZ)-dist%(NP*PZ))%(NP*PZ));dum.scale.set(us,us,us);dum.position.set(px0,4.5*us,z);dum.updateMatrix();pole.setMatrixAt(i,dum.matrix);dum.position.set(px0-1.4*qo*us,9*us,z);dum.updateMatrix();arm.setMatrixAt(i,dum.matrix);lamp[i].position.set(px0-2.8*qo*us,8.9*us,z);lamp[i].material.opacity=ny*.8*us}dum.scale.set(1,1,1);
    pole.instanceMatrix.needsUpdate=arm.instanceMatrix.needsUpdate=true;
    cars.forEach((c,i)=>{const z0=c.z;c.z+=dt*(sp+22);const zc=C.position.z-9;if(mashina&&z0<zc&&c.z>=zc&&k>=1&&dark>.4)mashina((C.position.x+6.9)*(C.position.z<-9?-1:1)>0?-.7:.7);if(c.z>70)c.z=-380-rnd()*120;c.a.forEach((o,q)=>{o.position.set(-7.6+q*1.4,.8,c.z);o.material.opacity=c.z>C.position.z-3?0:dark*ss(-400,-250,c.z)*(p<2.45?ss(.4,1,k):1)})});
   }else{
