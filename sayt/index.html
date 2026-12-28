@@ -156,6 +156,17 @@ h2 em{font-style:normal;color:#ff6b5f}.oq h2 em{color:var(--red)}
  .karta{right:12px;left:12px;width:auto;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));max-height:calc(100svh - 170px);transform:translateY(30px)}.karta.on{transform:none}.kr{height:104px}.ki h3{font-size:34px}.ki{padding:12px 11px 6px}.ki dl{margin:10px 0;padding:10px 0;gap:5px 14px;font-size:14.5px}
  .bl button{grid-template-columns:1fr auto;gap:3px 16px;padding:16px 0}.bl button span{font-size:15px}.bl span:nth-child(2){grid-column:1;grid-row:2}.bl span:nth-child(3){grid-column:1;grid-row:3}.bl span:nth-child(4){grid-column:2;grid-row:2;text-align:right}.bl .py{grid-column:2;grid-row:1;font-size:14px!important}}
 @media(prefers-reduced-motion:reduce){.pin i:after{animation:none}}
+/* natijalar */
+.nyol{position:relative;height:clamp(440px,46vw,580px);margin:0 calc(50% - 50vw)}.nyol canvas{position:absolute;inset:0;width:100%;height:100%}
+.nyol ol{list-style:none;margin:0;padding:0;position:absolute;inset:0}.nyol li{position:absolute;left:var(--u);top:0;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.nyol b{display:block;font:560 clamp(56px,7vw,112px)/1 var(--serif);color:var(--cream)}.nyol span{display:block;margin-top:8px;font-weight:650;font-size:clamp(16px,1.35vw,19px);color:#e4d9cc}
+.nizoh{color:var(--dim);font-size:15px;max-width:44em;margin-top:26px}
+.nl{list-style:none;padding:0;margin-top:clamp(40px,5vw,72px);border-top:1px solid var(--line)}.nl li{border-bottom:1px solid var(--line)}
+.nq{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:20px;text-align:left;padding:clamp(15px,1.6vw,22px) 0}.nq b{font:560 clamp(27px,3.4vw,50px)/1.1 var(--serif)}.nq span{font-weight:650;font-size:clamp(15px,1.3vw,19px);color:var(--cream);white-space:nowrap}
+button.nq:hover b,.nq[aria-expanded=true] b{color:#ff6b5f}
+.nl .ich{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1)}.nl .on .ich{grid-template-rows:1fr}.nl .ich>div{overflow:hidden;visibility:hidden;transition:visibility .5s}.nl .on .ich>div{visibility:visible}
+.nl .ich p{max-width:32em;font-size:clamp(17px,1.5vw,21px);color:#e4d9cc}.nl small{display:block;color:var(--dim);font-size:15px;margin-top:10px}.nl img{display:block;max-width:min(100%,420px);border-radius:16px;margin-top:18px}.nl .ich>div:after{content:"";display:block;height:28px}
+@media(max-width:699px){.nyol{height:640px}.nyol li{left:58%;top:var(--u);transform:translateY(-50%);text-align:left}.nyol canvas{-webkit-mask:linear-gradient(transparent,#000 90px);mask:linear-gradient(transparent,#000 90px)}.nyol b{font-size:60px}.nyol span{margin-top:2px}}
 .note{color:var(--dim);font-size:15px;margin-top:18px;max-width:44em}
 .lead{font-size:clamp(18px,1.7vw,23px);max-width:32em;color:var(--dim);margin:-.6em 0 2.6em;line-height:1.5}
 .yo{list-style:none;padding:0;counter-reset:q;border-top:1px solid var(--line)}
@@ -237,6 +248,13 @@ footer{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content
 <div class="fr"><iframe id="map" data-src="xarita.html#embed" title="Barcha vakansiyalar xaritasi"></iframe></div>
 </div></section>
 
+<section class="qora" id="natijalar" style="padding-top:0" hidden><div class="w">
+<h2>Ular allaqachon <em>ishda</em></h2>
+<p class="lead">Har bir chiroq bitta odam. U ishga kirgan paytda yo‘ldan burilib chiqadi.</p>
+<div class="nyol" hidden></div><p class="nizoh" hidden></p>
+<ul class="nl" hidden></ul>
+</div></section>
+
 <section class="oq" id="jarayon"><div class="w">
 <h2>Botdan <em>intervyugacha</em></h2>
 <ol class="yo">
@@ -266,7 +284,7 @@ footer{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content
 </main>
 </div>
 
-<div class="dock"><nav id="menu" aria-label="Bo‘limlar"><a href="#shahar">Shahar</a><a href="#lavozimlar">Lavozimlar</a><a href="#xarita">Barcha vakansiyalar</a><a href="#jarayon">Intervyugacha yo‘l</a><a href="#savollar">Savollar</a></nav>
+<div class="dock"><nav id="menu" aria-label="Bo‘limlar"><a href="#shahar">Shahar</a><a href="#lavozimlar">Lavozimlar</a><a href="#xarita">Barcha vakansiyalar</a><a href="#natijalar" id="mnat" hidden>Natijalar</a><a href="#jarayon">Intervyugacha yo‘l</a><a href="#savollar">Savollar</a></nav>
 <div class="q"><a class="go" href="https://t.me/interviewhub_bot?start=sayt">O‘zimni sinab ko‘raman</a><button id="mb" aria-label="Menyu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M2 3h14"/><path d="M2 9h14"/></svg></button></div></div>
 
 <noscript><style>#eshik,#bos,#pas{display:none}[hidden]{display:block!important}</style></noscript>
@@ -371,6 +389,7 @@ import('./sahna.js').then(m=>m.sahna($('c'),{tinch,mashina:p=>chal('mashina',p)}
 let sha=null,kirdi=false;
 const m=$('map'),yukla=()=>{if(!m.getAttribute('src'))m.src=m.dataset.src;sha?.yukla()};
 import('./shahar.js').then(x=>{sha=x.shahar({sek:$('shahar'),lav:LAV,chal,tinch,xarita:p=>{m.contentWindow.postMessage({ihPos:p},'*');och('xarita')}});if(yorildi)yukla();m.contentWindow?.postMessage({ihSora:1},'*')}).catch(e=>console.warn('Shahar ochilmadi:',e.message));
+import('./natija.js').then(x=>{$('mnat').hidden=!x.natija($('natijalar'),{tinch})}).catch(e=>console.warn('Natijalar ochilmadi:',e.message));
 if(tinch)document.querySelector('.ay').remove();
 {// bulut: brauzerda chiziladi
  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');for(let i=0;i<70;i++){const a=Math.random()*256,b=Math.random()*256,r=30+Math.random()*52,g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,'rgba(236,230,221,.62)');g.addColorStop(1,'rgba(236,230,221,0)');x.fillStyle=g;x.fillRect(0,0,256,256)}for(const n of document.querySelectorAll('.bulut'))n.style.backgroundImage=`url(${c.toDataURL()})`}
