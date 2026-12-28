@@ -54,7 +54,7 @@ export async function sahna(canvas,{tinch=false,mashina}={}){
  const model=yuk();model.catch(()=>{});
  const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
  R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
- try{await Promise.race([Promise.all(['500 40px "Bodoni Moda"','italic 500 40px "Bodoni Moda"','40px "Pinyon Script"','700 40px Manrope','600 40px Poppins'].map(f=>document.fonts.load(f,'Oʻz'))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+ try{await Promise.race([Promise.all(['600 40px "Bodoni Moda"','700 40px Manrope','800 40px Manrope','600 40px Poppins'].map(f=>document.fonts.load(f,'Oʻz'))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
  const S=new T.Scene(),C=new T.PerspectiveCamera(38,1,.1,900);
  const tor=()=>innerWidth/innerHeight<.8;
 
@@ -184,7 +184,7 @@ export async function sahna(canvas,{tinch=false,mashina}={}){
   const t=canvasTex(1200,560,(c,w,h)=>{const r=(x,y,W,H,q,f)=>{c.beginPath();c.roundRect(x,y,W,H,q);c.fillStyle=f;c.fill()};
    r(w-340,0,300,110,22,'#e9efe8');r(w-332,8,284,110,16,'#0b4a39');c.fillStyle='#eef4ec';c.font='700 50px Manrope, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(b[3],w-190,62);
    r(0,92,w,h-92,38,'#e9efe8');const gr=c.createLinearGradient(0,100,w,h);gr.addColorStop(0,'#0d5542');gr.addColorStop(1,'#083a2d');r(11,103,w-22,h-114,29,gr);
-   c.fillStyle='#f4f8f0';c.textAlign='left';c.font='500 270px "Bodoni Moda", serif';c.fillText(b[0],52,336);const x=52+c.measureText(b[0]).width+42;
+   c.fillStyle='#f4f8f0';c.textAlign='left';c.font='800 225px Manrope, sans-serif';c.fillText(b[0],52,336);const x=52+c.measureText(b[0]).width+42;
    let fs=66;c.font=`700 ${fs}px Manrope, sans-serif`;while(Math.max(c.measureText(b[1]).width,c.measureText(b[2]).width)>w-x-44)c.font=`700 ${--fs}px Manrope, sans-serif`;c.fillText(b[1],x,296);c.fillText(b[2],x,296+fs*1.32)});
   const m=new T.MeshBasicMaterial({map:t,transparent:true}),p=new T.Mesh(new T.PlaneGeometry(9.4,4.39),m);p.position.set(-1.9,8.1,.25);p.renderOrder=2;g.add(p);
   const B=(w,h,d,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),QORA);o.position.set(x,y,z);g.add(o)};
@@ -200,11 +200,11 @@ export async function sahna(canvas,{tinch=false,mashina}={}){
     const o=Math.sin(a*Math.PI*2*70+k*.24)*17*Math.cos(k*.12);i?c.lineTo(x+nx*o,y+ny*o):c.moveTo(x+nx*o,y+ny*o)}c.stroke()}
   c.strokeStyle='#7a2622';c.lineWidth=3;c.strokeRect(96,96,w-192,h-192);c.lineWidth=1;c.strokeRect(106,106,w-212,h-212);
   c.save();c.translate(w/2,h/2+10);for(let k=0;k<48;k++){c.rotate(Math.PI/24);c.strokeStyle='rgba(122,38,34,.09)';c.beginPath();c.ellipse(0,150,70,190,0,0,7);c.stroke()}c.restore();
-  c.fillStyle='#2b1512';c.textAlign='center';c.font='500 122px "Bodoni Moda", serif';c.fillText('SERTIFIKAT',w/2,300);
+  c.fillStyle='#2b1512';c.textAlign='center';c.font='600 116px "Bodoni Moda", serif';c.fillText('SERTIFIKAT',w/2,300);
   c.font='600 27px Manrope, sans-serif';c.fillStyle='#6b3a30';c.fillText('LOGISTIKA KURSINI TUGATGANI UCHUN',w/2,366);
-  c.font='150px "Pinyon Script", cursive';c.fillStyle='#8d1c1c';c.fillText('Ism Familiya',w/2,560);c.fillStyle='rgba(70,30,20,.5)';c.fillRect(w/2-380,600,760,1.5);
+  c.font='500 104px "Bodoni Moda", serif';c.fillStyle='#8d1c1c';c.fillText('Ism Familiya',w/2,560);c.fillStyle='rgba(70,30,20,.5)';c.fillRect(w/2-380,600,760,1.5);
   c.font='600 24px Manrope, sans-serif';c.fillStyle='#6b3a30';c.fillText('namuna',w/2,645);
-  c.font='74px "Pinyon Script", cursive';c.fillStyle='#2b1512';c.fillText('Direktor',340,800);c.fillRect(220,822,240,1.5);
+  c.font='500 48px "Bodoni Moda", serif';c.fillStyle='#2b1512';c.fillText('Direktor',340,800);c.fillRect(220,822,240,1.5);
   c.save();c.translate(w-330,775);c.beginPath();for(let i=0;i<=80;i++){const a=i/80*Math.PI*2,r=i%2?92:82;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}const s=c.createRadialGradient(-30,-30,5,0,0,95);s.addColorStop(0,'#d8343a');s.addColorStop(1,'#7e0d14');c.fillStyle=s;c.fill();c.strokeStyle='rgba(255,210,190,.5)';c.lineWidth=2;c.beginPath();c.arc(0,0,62,0,7);c.stroke();c.fillStyle='#ffe6d6';c.font='54px "Bodoni Moda", serif';c.textBaseline='middle';c.fillText('K',0,3);c.restore()});
  const BEND='vec3 egil(vec3 p,float t){p.z+=sin(p.x*.75+t*.9)*.13+cos(p.y*1.1+t*.7)*.08-p.x*p.x*.035;return p;}';
  const cert=new T.Mesh(new T.PlaneGeometry(5.6,3.96,60,42),new T.ShaderMaterial({uniforms:cu,side:T.DoubleSide,transparent:true,

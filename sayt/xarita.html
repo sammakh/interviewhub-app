@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Interview Hub map of 375 US logistics vacancies in Uzbekistan, July 2026 to January 2027. Filter by position, month from July to January, shift or no Russian needed, and tap a pin or group on a night map of Tashkent to see pay, hours and language, and open Batafsil for company type, landmark, training, work days, interview time and requirements. Black, red and beige job map in Uzbek, also called a vacancy map.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Manrope:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@18,500..700&family=Manrope:wght@400..800&display=swap">
 <script>if(location.hash=='#embed')document.documentElement.classList.add('embed')</script>
 <style>
 :root{color-scheme:dark;--ink:#070609;--cream:#f4ebdd;--dim:#a79f9a;--red:#e11d2e;--och:#ff6b5f;--line:rgba(244,235,221,.16);--serif:"Bodoni Moda","Didot",serif}
@@ -22,14 +22,15 @@ a{color:inherit}
 
 /* alohida ochilganda tepa qator; bosh sahifa ichida sarlavha index.html da */
 .top{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding-bottom:18px}
-h1{font:italic 440 clamp(26px,3vw,40px)/1.1 var(--serif);letter-spacing:-.02em}
+h1{font:560 clamp(26px,3vw,40px)/1.1 var(--serif);letter-spacing:-.02em}
 .top>*{white-space:nowrap}.top a{font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:6px;text-decoration-color:var(--red)}
 .embed .top,.embed #aloqa{display:none}
 
 /* filtr: bitta gap */
-.gap{grid-column:1;grid-row:2;font:440 clamp(25px,2.75vw,42px)/1.42 var(--serif);letter-spacing:-.015em;text-wrap:pretty;padding:4px 0 10px;position:relative;z-index:2}
+.gap{grid-column:1;grid-row:2;font:600 clamp(21px,2.05vw,31px)/1.6 Manrope,sans-serif;letter-spacing:-.02em;text-wrap:pretty;padding:4px 0 10px;position:relative;z-index:2}
 .gap .qidir{color:var(--dim)}
-.tan{position:relative;display:inline-block;white-space:nowrap;font-style:italic;line-height:1.16;border-bottom:1.5px solid var(--red);transition:color .3s,border-color .3s}
+.nb{white-space:nowrap}
+.tan{position:relative;display:inline-block;white-space:nowrap;line-height:1.3;border-bottom:1.5px solid var(--red);transition:color .3s,border-color .3s}
 .tan:after{content:"";display:inline-block;width:.24em;height:.24em;margin:0 .1em .22em .26em;border:solid var(--red);border-width:0 1.5px 1.5px 0;rotate:45deg}
 .tan:has(select:focus-visible){outline:2px solid var(--och);outline-offset:4px;border-radius:4px}
 .tan.on{color:var(--och)}
@@ -55,12 +56,12 @@ h1{font:italic 440 clamp(26px,3vw,40px)/1.1 var(--serif);letter-spacing:-.02em}
 .pin{cursor:pointer}.pin circle{fill:transparent}.pin:focus{outline:none}.pin:focus-visible circle{stroke:var(--och)}
 .hal2{fill:none;stroke:var(--cream);opacity:0;pointer-events:none}.hal2.on{opacity:.9}
 @media(hover:hover){.pin:hover circle{stroke:rgba(244,235,221,.6)}}
-.dn{text-anchor:middle;fill:#d9cfc2;font-family:var(--serif);font-style:italic;pointer-events:none;paint-order:stroke;stroke:var(--ink);stroke-linejoin:round;transition:fill .3s,opacity .5s}
-.dn tspan{fill:var(--dim);font:600 .66em Manrope,sans-serif}
+.dn{text-anchor:middle;fill:#efe5d8;font:650 1px Manrope,sans-serif;pointer-events:none;paint-order:stroke;stroke:var(--ink);stroke-linejoin:round;transition:fill .3s,opacity .5s}
+.dn tspan{fill:var(--dim);font:600 .9em Manrope,sans-serif}
 .dn.yoq{opacity:.32}.dn.on{fill:#fff}.dn.on tspan{fill:var(--och)}
 .past{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:0 2px 14px;pointer-events:none}
 .past>*{pointer-events:auto}
-#reg{font:italic 440 clamp(19px,1.6vw,23px)/1.2 var(--serif);min-height:44px;border-bottom:1.5px solid var(--red);text-align:left}
+#reg{font:650 17px/1.2 Manrope,sans-serif;min-height:44px;border-bottom:1.5px solid var(--red);text-align:left}
 #reg[aria-pressed=true]{color:var(--och)}
 .osm{font-size:12.5px;color:var(--dim);margin-top:10px}
 .zoom{display:flex;gap:8px}
@@ -70,7 +71,7 @@ h1{font:italic 440 clamp(26px,3vw,40px)/1.1 var(--serif);letter-spacing:-.02em}
 /* ro‘yxat */
 aside{grid-column:2;grid-row:2/4;overflow-y:auto;overscroll-behavior:auto;padding:10px 14px 90px 2px;scrollbar-width:thin;scrollbar-color:rgba(244,235,221,.22) transparent;
  -webkit-mask:linear-gradient(#000 calc(100% - 90px),transparent);mask:linear-gradient(#000 calc(100% - 90px),transparent)}
-.son{display:flex;align-items:baseline;gap:.16em;font:440 clamp(76px,8.4vw,132px)/.86 var(--serif);letter-spacing:-.045em;font-variant-numeric:lining-nums;padding-bottom:14px}
+.son{display:flex;align-items:baseline;gap:.16em;font:560 clamp(72px,7.6vw,120px)/.86 var(--serif);letter-spacing:-.045em;font-variant-numeric:lining-nums;padding-bottom:14px}
 .son small{font:600 16px/1.3 Manrope,sans-serif;letter-spacing:0;color:var(--dim)}
 .head{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:48px;border-bottom:1px solid var(--line)}
 h2{font:600 16px/1.35 Manrope,sans-serif}
@@ -79,26 +80,26 @@ h2{font:600 16px/1.35 Manrope,sans-serif}
 #list li{border-bottom:1px solid var(--line)}
 summary{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:15px 0 14px;cursor:pointer;list-style:none;transition:padding .4s cubic-bezier(.2,.8,.2,1)}
 summary::-webkit-details-marker{display:none}
-summary h3{font:440 clamp(25px,2vw,31px)/1.12 var(--serif);letter-spacing:-.02em}
-summary .vaqt{font:italic 440 clamp(19px,1.5vw,22px)/1.3 var(--serif);text-align:right;white-space:nowrap;align-self:end}
+summary h3{font:600 clamp(23px,1.8vw,28px)/1.15 var(--serif);letter-spacing:-.02em}
+summary .vaqt{font:650 17px/1.5 Manrope,sans-serif;text-align:right;white-space:nowrap;align-self:end}
 summary p{color:var(--dim);font-size:15px;margin-top:4px}
 summary .sana{text-align:right;white-space:nowrap}
 summary .pay{color:var(--cream);font-weight:650}
-details[open] h3{font-style:italic}details[open] .vaqt{color:var(--och)}
+details[open] .vaqt{color:var(--och)}
 @media(hover:hover){summary:hover{padding-left:12px}}
 .dt{padding:2px 0 22px}
 dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 14px;font-size:15px}
 dt{color:var(--dim)}dd{font-weight:600}
 .rq{margin-top:16px;font-size:15px}.rq p{color:var(--dim);margin-bottom:3px}.rq li{padding:3px 0 3px 18px;position:relative;font-weight:600}
 .rq li:before{content:"";position:absolute;left:1px;top:.82em;width:7px;height:1.5px;background:var(--red)}
-#more{width:100%;min-height:56px;font:italic 440 22px/1.2 var(--serif);border-bottom:1px solid var(--line);text-align:left}
+#more{width:100%;min-height:56px;font:650 17px/1.2 Manrope,sans-serif;border-bottom:1px solid var(--line);text-align:left}
 #more:after{content:" ↓";color:var(--red);font-style:normal}
 .foot{margin-top:20px;font-size:14px;color:var(--dim)}.foot a{color:var(--cream);font-weight:600}
 
 @media(max-width:899px){
  .app,.embed .app{display:block;height:auto}.app{padding:14px 18px 0}
  .embed body{overflow:hidden}
- .gap{font-size:clamp(25px,7.2vw,38px);line-height:1.5;padding-bottom:4px}
+ .gap{font-size:clamp(21px,5.9vw,32px);line-height:1.65;padding-bottom:4px}
  .map{height:auto}.map svg{position:static;display:block;height:clamp(350px,100vw,620px);-webkit-mask:linear-gradient(transparent,#000 5%,#000 93%,transparent);mask:linear-gradient(transparent,#000 5%,#000 93%,transparent)}.past{position:static;align-items:center;padding:6px 0 0}
  aside{overflow:visible;padding:26px 0 24px;-webkit-mask:none;mask:none}
  .son{font-size:clamp(84px,25vw,132px)}
@@ -110,9 +111,9 @@ dt{color:var(--dim)}dd{font-weight:600}
 <div class="app">
 <div class="top"><h1>Tungi Toshkent</h1><a href="index.html">Interview Hub sayti</a></div>
 <div class="gap" role="group" aria-label="Vakansiya filtri"><span class="qidir">Qidiryapman:</span>
- <span class="tan"><span></span><select id="fpos" aria-label="Lavozim"></select></span>,
- <span class="tan"><span></span><select id="fsh" aria-label="Smena"></select></span>,
- <span class="tan"><span></span><select id="fru" aria-label="Rus tili"></select></span>,
+ <span class="nb"><span class="tan"><span></span><select id="fpos" aria-label="Lavozim"></select></span>,</span>
+ <span class="nb"><span class="tan"><span></span><select id="fsh" aria-label="Smena"></select></span>,</span>
+ <span class="nb"><span class="tan"><span></span><select id="fru" aria-label="Rus tili"></select></span>,</span>
  <span class="tan"><span></span><select id="fmon" aria-label="E’lon oyi"></select></span></div>
 <main class="map" id="map">
 <svg id="svg" role="group" aria-label="Toshkent xaritasi: har bir chiroq bitta vakansiya"></svg>
@@ -558,10 +559,10 @@ function view(){
  // bosiladigan joylar: yaqin chiroqlar birlashadi
  const cl=[];[...g.values()].sort((a,b)=>b.js.length-a.js.length).forEach(p=>{const c=cl.find(c=>Math.hypot(c.x-p.x,c.y-p.y)<34*u);if(c){c.ks.push(...p.ks);c.js.push(...p.js)}else cl.push({...p,ks:[...p.ks],js:[...p.js]})});
  $('pins').innerHTML=cl.map(c=>`<g class="pin" data-k="${c.ks.join(';')}" tabindex="0" role="button" aria-label="${c.js[0].pl}: ${c.js.length} ta vakansiya" transform="translate(${c.x} ${c.y})"><title>${c.js.length} ta vakansiya</title><circle r="${20*u}" stroke-width="1" ${NS}/></g>`).join('');
- const ox=v.x+v.w/2,fs=TOR()?15.5:18,off=[];for(const dy of[0,-24,24,-46,46])for(const dx of[0,-34,34,-62,62])off.push([dx,dy]);const put=[];
- $('dn').innerHTML=Object.entries(labels).map(([n,[a,c]])=>{const s=JOBS.filter(j=>j.pl==n&&hit(j)).length,hw=(n.length*fs*.24+12)*u;if(!s&&TOR())return'';
+ const ox=v.x+v.w/2,fs=TOR()?13:14.5,off=[];for(const dy of[0,-24,24,-46,46])for(const dx of[0,-34,34,-62,62])off.push([dx,dy]);const put=[];
+ $('dn').innerHTML=Object.entries(labels).map(([n,[a,c]])=>{const s=JOBS.filter(j=>j.pl==n&&hit(j)).length,hw=(n.length*fs*.29+12)*u;if(!s&&TOR())return'';
   let best=null,bs=1e9;for(const[dx,dy]of off){let x=X(a)+dx*u;const y=Y(c)+dy*u;if(Math.abs(X(a)-ox)>W*u/2)continue;x=Math.max(ox-W*u/2+hw+12*u,Math.min(ox+W*u/2-hw-12*u,x));if(put.some(q=>Math.abs(q[0]-x)<q[2]+hw&&Math.abs(q[1]-y)<fs*1.5*u))continue;const t=LI.filter(l=>hit(l.j)&&Math.abs(l.x+l.dx*u-x)<hw+4*u&&Math.abs(l.y+l.dy*u-(y-fs*.3*u))<fs*.75*u).length*30+Math.hypot(dx,dy);if(t<bs){bs=t;best=[x,y]}}
-  if(!best)return'';put.push([...best,hw]);return`<text class="dn${s?'':' yoq'}${sel=='pl:'+n?' on':''}" x="${best[0]}" y="${best[1]}" font-size="${fs*u}" stroke-width="${3.5*u}">${n}${s?`<tspan dx="${5*u}">${s}</tspan>`:''}</text>`}).join('');
+  if(!best)return'';put.push([...best,hw]);return`<text class="dn${s?'':' yoq'}${sel=='pl:'+n?' on':''}" x="${best[0]}" y="${best[1]}" style="font-size:${fs*u}px" stroke-width="${3.5*u}">${n}${s?`<tspan dx="${5*u}">${s}</tspan>`:''}</text>`}).join('');
  yoq();
 }
 // yoniq, o‘chiq va tanlangan chiroqlar
