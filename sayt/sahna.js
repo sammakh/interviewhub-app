@@ -1,7 +1,6 @@
 // Saytning 3D sahnasi: AQSh yo‘li, sertifikat, 375 ta e’lon va tungi Toshkent.
 // Vaqt o‘lchovi p: sahifa necha ekran aylantirilgani (index.html dagi data-a/data-b bilan bir xil).
 import * as T from './three.js';
-import SHAHAR from './shahar.js';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
 const ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
@@ -246,59 +245,25 @@ export async function sahna(canvas,{tinch=false,mashina}={}){
   fragmentShader:'varying vec3 c;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(c*smoothstep(.5,.0,d),1.);}'}));
  ember.frustumCulled=false;bosh.add(ember);
 
- /* ---------- 375 e’lon va Toshkent ---------- */
- const shahar=new T.Group();S.add(shahar);
- const kx=u=>(u*.75-2050)/52,kz=v=>(4100-v-1330)/52;
+ /* ---------- 375 e’lon ---------- */
+ const chiroq=new T.Group();S.add(chiroq);
  const NJ=375,KURS=[58,131,209,266,342];
- const jg=new T.BufferGeometry(),aG=new Float32Array(NJ*3),aM=new Float32Array(NJ*3),aK=new Float32Array(NJ),aR=new Float32Array(NJ*3);
- const joy=SHAHAR.j.flatMap(([x,y,n])=>Array.from({length:n},(_,i)=>[kx(x)+(i?Math.cos(i*2.4)*.13*Math.sqrt(i):0),kz(y)+(i?Math.sin(i*2.4)*.13*Math.sqrt(i):0)])).sort(()=>rnd()-.5);
+ const jg=new T.BufferGeometry(),aG=new Float32Array(NJ*3),aK=new Float32Array(NJ),aR=new Float32Array(NJ*3);
  const toz=()=>{const cols=tor()?15:25,rows=375/cols,g=tor()?.2:.3;for(let i=0;i<NJ;i++)aG.set([(i%cols-(cols-1)/2)*g,((rows-1)/2-Math.floor(i/cols))*g,0],i*3);jg.attributes.g&&(jg.attributes.g.needsUpdate=true)};toz();
- for(let i=0;i<NJ;i++){const j=joy[i],a=rnd()*6.283;aM.set(j?[j[0],.35,j[1]]:[Math.cos(a)*(34+rnd()*26),.35,Math.sin(a)*(30+rnd()*22)],i*3);aK[i]=KURS.includes(i)?1:0;aR.set([rnd(),rnd(),rnd()],i*3)}
- jg.setAttribute('position',new T.BufferAttribute(new Float32Array(NJ*3),3));jg.setAttribute('g',new T.BufferAttribute(aG,3));jg.setAttribute('m',new T.BufferAttribute(aM,3));jg.setAttribute('k',new T.BufferAttribute(aK,1));jg.setAttribute('r',new T.BufferAttribute(aR,3));
- const ju={t:U.t,px,i:{value:0},q:{value:0},m:{value:0},o:{value:0}};
+ for(let i=0;i<NJ;i++){aK[i]=KURS.includes(i)?1:0;aR.set([rnd(),rnd(),rnd()],i*3)}
+ jg.setAttribute('position',new T.BufferAttribute(new Float32Array(NJ*3),3));jg.setAttribute('g',new T.BufferAttribute(aG,3));jg.setAttribute('k',new T.BufferAttribute(aK,1));jg.setAttribute('r',new T.BufferAttribute(aR,3));
+ const ju={t:U.t,px,i:{value:0},q:{value:0},o:{value:0}};
  const jobs=new T.Points(jg,new T.ShaderMaterial({uniforms:ju,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending,
-  vertexShader:`attribute vec3 g,m,r;attribute float k;uniform float t,px,i,q,o;uniform float m_;varying vec3 c;varying float z;
+  vertexShader:`attribute vec3 g,r;attribute float k;uniform float t,px,i,q,o;varying vec3 c;
   void main(){float a=smoothstep(0.,1.,clamp(i*1.8-r.x*.8,0.,1.));vec3 far=vec3((r.x-.5)*16.,(r.y-.5)*12.,(r.z-.5)*14.);
    vec3 p=mix(far,g,a);p.z+=k*q*1.1;p.xy+=vec2(sin(t*.7+r.y*50.),cos(t*.8+r.z*50.))*.012;
-   float b=smoothstep(0.,1.,clamp(m_*1.6-r.y*.6,0.,1.));vec3 up=g*3.2+vec3(0.,15.,0.);vec3 w=mix(up,m,b);
-   p=mix(p,w,step(.0001,m_));
    vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;
-   float s=mix(1.+k*q*1.2,2.6,step(.0001,m_));
+   float s=1.+k*q*1.2;
    gl_PointSize=px*s*(150.+16.*sin(t*2.+r.x*40.))/-v.z;
-   vec3 w1=mix(vec3(1.,.9,.78),vec3(1.,.07,.05)*2.2,k*q);c=mix(w1*mix(1.,.4,q*(1.-k)),vec3(1.,.36,.22)*1.25,b*step(.0001,m_))*o*mix(.25,1.,max(a,step(.0001,m_)));}`.replace('uniform float t,px,i,q,o;uniform float m_;','uniform float t,px,i,q,o,m_;'),
+   vec3 w1=mix(vec3(1.,.9,.78),vec3(1.,.07,.05)*2.2,k*q);c=w1*mix(1.,.4,q*(1.-k))*o*mix(.25,1.,a);}`,
   fragmentShader:'varying vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(.26,.18,d)+.34*pow(max(0.,1.-d),2.4);gl_FragColor=vec4(c*a,1.);}'}));
- ju.m_=ju.m;jobs.frustumCulled=false;jobs.renderOrder=6;shahar.add(jobs);
+ jobs.frustumCulled=false;jobs.renderOrder=6;chiroq.add(jobs);
 
- const su={t:U.t,px,o:{value:0}};
- {const g=new T.Mesh(new T.PlaneGeometry(150,150).rotateX(-Math.PI/2),new T.ShaderMaterial({uniforms:su,transparent:true,depthWrite:false,
-  vertexShader:'varying vec3 w;void main(){w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float o;varying vec3 w;${NOISE}void main(){float d=length(w.xz*vec2(1.,1.15));float n=fbm(w.xz*.35);vec3 c=vec3(.42,.17,.07)*exp(-d*d/260.)*(.18+n*.55)+vec3(.05,.03,.07)*exp(-d*d/1400.);gl_FragColor=vec4(c*o*.42,1.);${OUT}}`}));g.position.y=-.02;g.renderOrder=-5;shahar.add(g)}
- {// yo‘l, suv, chegara: chiziqlar yorug‘ nuqtalar bo‘lib teriladi
-  const P=[],K=[];const ter=(L,step,kind,jit)=>L.forEach(a=>{for(let i=2;i<a.length;i+=2){const x0=kx(a[i-2]),z0=kz(a[i-1]),x1=kx(a[i]),z1=kz(a[i+1]),n=Math.max(1,Math.round(Math.hypot(x1-x0,z1-z0)/step));for(let j=0;j<n;j++){const q=(j+rnd()*.5)/n;P.push(mix(x0,x1,q)+(rnd()-.5)*jit,.05,mix(z0,z1,q)+(rnd()-.5)*jit);K.push(kind,rnd())}}});
-  const f=tor()?1.7:1;ter(SHAHAR.r,.07*f,0,.1);ter(SHAHAR.r,.07*f,0,.1);ter(SHAHAR.l,.09*f,0,.05);ter(SHAHAR.w,.06*f,1,.16);ter(SHAHAR.d,.16*f,2,0);
-  for(let i=0;i<5200/f;i++){const a=rnd()*6.283,r=Math.sqrt(-2*Math.log(Math.max(1e-4,rnd())))*10;P.push(Math.cos(a)*r,.03+rnd()*.2,Math.sin(a)*r*.85);K.push(0,rnd()*.5)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setAttribute('k',new T.BufferAttribute(new Float32Array(K),2));
-  const o=new T.Points(g,new T.ShaderMaterial({uniforms:su,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-   vertexShader:`attribute vec2 k;uniform float t,px,o;varying vec3 c;void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=max(1.6,px*(k.x>.5?44.:78.)*(.5+k.y)/-v.z);
-    float f=fract(k.y*7.+t*.12+position.x*.05);c=(k.x>1.5?vec3(.42,.36,.5)*.55:k.x>.5?vec3(.16,.36,.62):mix(vec3(1.,.62,.28),vec3(1.,.86,.66),k.y)*(.75+1.6*smoothstep(.9,1.,f)))*o*smoothstep(85.,30.,-v.z);}`,
-   fragmentShader:'varying vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c*smoothstep(1.,.1,d),1.);}'}));
-  o.frustumCulled=false;shahar.add(o)}
- {// binolar
-  const segs=[...SHAHAR.r,...SHAHAR.w].flatMap(a=>{const o=[];for(let i=2;i<a.length;i+=2)o.push([kx(a[i-2]),kz(a[i-1]),kx(a[i]),kz(a[i+1])]);return o});
-  const near=(x,z)=>segs.some(([a,b,c,d])=>{const dx=c-a,dz=d-b,q=clamp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1));return Math.hypot(a+dx*q-x,b+dz*q-z)<.42});
-  const N=tor()?1500:3400,o=new T.InstancedMesh(new T.BoxGeometry(1,1,1).translate(0,.5,0),new T.ShaderMaterial({uniforms:su,
-   vertexShader:`varying vec3 w,n,l;varying float id;varying float dz;void main(){vec4 q=instanceMatrix*vec4(position,1.);w=q.xyz;l=position;n=normal;id=fract(instanceMatrix[3][0]*13.7+instanceMatrix[3][2]*7.3);vec4 v=modelViewMatrix*q;dz=-v.z;gl_Position=projectionMatrix*v;}`,
-   fragmentShader:`uniform float o,t;varying vec3 w,n,l;varying float id,dz;${NOISE}void main(){
-    vec3 b=vec3(.012,.013,.026)+vec3(.012,.011,.02)*max(n.y,0.);float u=abs(n.x)>.5?w.z:w.x;vec2 g=vec2(u*9.,w.y*9.);vec2 c=floor(g),f=fract(g);
-    float on=step(.5,h21(c+id*91.))*step(.2,f.x)*step(f.x,.75)*step(.25,f.y)*step(f.y,.75)*(1.-step(.5,abs(n.y)));
-    vec3 li=mix(vec3(1.,.72,.38),vec3(.75,.85,1.),step(.8,h21(c*3.1+id)));b+=li*on*1.25*smoothstep(46.,14.,dz);b+=vec3(1.,.42,.15)*.34*exp(-w.y*4.5)*(1.-max(n.y,0.));
-    b=mix(vec3(.012,.013,.026),b,smoothstep(62.,18.,dz));gl_FragColor=vec4(b*o,1.);${OUT}}`}),N);
-  let i=0,s=0;while(i<N&&s++<N*12){const a=rnd()*6.283,r=Math.pow(rnd(),.62)*24,x=Math.cos(a)*r,z=Math.sin(a)*r*.86;if(near(x,z))continue;const c=Math.exp(-r*r/46),h=.12+rnd()*.3+c*rnd()*rnd()*2.3+(rnd()>.985?1.1:0);dum.position.set(x,0,z);dum.rotation.set(0,rnd()*.5,0);dum.scale.set(.2+rnd()*.34,h,.2+rnd()*.34);dum.updateMatrix();o.setMatrixAt(i++,dum.matrix)}
-  o.count=i;dum.rotation.set(0,0,0);dum.scale.setScalar(1);o.frustumCulled=false;shahar.add(o);
-  // e’lon ko‘p joylardan ko‘tarilgan ustunlar
-  const Q=SHAHAR.j,bm=new T.InstancedMesh(new T.CylinderGeometry(.035,.035,1,6,1,true).translate(0,.5,0),new T.ShaderMaterial({uniforms:ju,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-   vertexShader:'varying float y;void main(){y=position.y;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'uniform float m,o;varying float y;void main(){gl_FragColor=vec4(vec3(1.,.22,.14)*pow(1.-y,1.6)*.85*smoothstep(.75,1.,m)*o,1.);}'}),Q.length);
-  Q.forEach(([x,y,n],i)=>{dum.position.set(kx(x),0,kz(y));dum.scale.set(1,.9+Math.sqrt(n)*1.5,1);dum.updateMatrix();bm.setMatrixAt(i,dum.matrix)});dum.scale.setScalar(1);bm.frustumCulled=false;shahar.add(bm)}
 
  /* ---------- kadr ---------- */
  let dpr=Math.min(devicePixelRatio||1,tor()?1.6:1.75),W=0,H=0,wasTor=tor();
@@ -309,8 +274,8 @@ export async function sahna(canvas,{tinch=false,mashina}={}){
  return{kadr(s,dt,now){
   const{p,k,j,h,b}=s,m=tor()?2:0;U.t.value=tinch?4:now;
   slow=mix(slow,dt,.05);if(++nf>90&&slow>.03&&dpr>.8){dpr*=.82;nf=0;size()}
-  const vYol=p<2.45||(p>6&&p<10.05),vCert=p>=2.35&&p<4.6&&b<1,vSh=(p>4&&p<6.15)||p>=9.85;
-  yol.visible=vYol;bosh.visible=vCert;shahar.visible=vSh;
+  const vYol=p<2.45||(p>6&&p<10.05),vCert=p>=2.35&&p<4.6&&b<1,vSh=p>4&&p<6.15;
+  yol.visible=vYol;bosh.visible=vCert;chiroq.visible=vSh;
   setSky(p);
   let dark=1;if(p<2.45)dark=mix(.02,1,ss(.25,1,k))*(1-ss(2.0,2.38,p));else if(p>6&&p<10.05)dark=ss(6.05,6.4,p)*(1-ss(9.75,10,p));
   U.dark.value=vYol?dark:1;U.hl.value=vYol?1:0;
@@ -338,7 +303,7 @@ export async function sahna(canvas,{tinch=false,mashina}={}){
    const PZ=48,ny=ss(1.2,1.7,p)*dark;for(let i=0;i<NP;i++){const z=60-((i*PZ+(NP*PZ)-dist%(NP*PZ))%(NP*PZ));dum.position.set(9.6,4.5,z);dum.updateMatrix();pole.setMatrixAt(i,dum.matrix);dum.position.set(8.2,9,z);dum.updateMatrix();arm.setMatrixAt(i,dum.matrix);lamp[i].position.set(6.8,8.9,z);lamp[i].material.opacity=ny*.8}
    pole.instanceMatrix.needsUpdate=arm.instanceMatrix.needsUpdate=true;
    cars.forEach((c,i)=>{const z0=c.z;c.z+=dt*(sp+22);const zc=C.position.z-9;if(mashina&&z0<zc&&c.z>=zc&&k>=1&&dark>.4)mashina((C.position.x+6.9)*(C.position.z<-9?-1:1)>0?-.7:.7);if(c.z>70)c.z=-380-rnd()*120;c.a.forEach((o,q)=>{o.position.set(-7.6+q*1.4,.8,c.z);o.material.opacity=c.z>C.position.z-3?0:dark*ss(-400,-250,c.z)*(p<2.45?ss(.4,1,k):1)})});
-  }else if(p<6.2){
+  }else{
    const z=m?14.2:9.2;pv.set(sx*1.4,-sy*.9,z);pl.set(0,m?-.25:0,0);
    const a=ss(2.45,2.95,p),fly=ss(0,1,b);
    cert.position.set(m?0:1.75,mix(-3.2,m?-.35:.2,a),mix(-3,0,a));cert.rotation.set(mix(-.9,-.1,a)+sy*.25,(m?.12:-.42)+Math.sin(U.t.value*.5)*.07+sx*.4,mix(.3,.05,a));ember.position.copy(cert.position);ember.rotation.copy(cert.rotation);
@@ -346,14 +311,9 @@ export async function sahna(canvas,{tinch=false,mashina}={}){
    cu.o.value=ss(2.4,2.75,p);cu.h.value=mix(h*.42,1.05,Math.pow(b,.8))+(h>0&&b<=0?.02:0);eu.b.value=b;
    if(!tinch&&h>0&&b<.5){const w=h*h*.05*(1-b);pv.x+=Math.sin(now*61)*w;pv.y+=Math.cos(now*53)*w}
    pv.z+=mix(-h*1.1,1.2*Math.sin(b*3.14),ss(0,.2,b));
-   const i=ss(4.1,4.75,p);ju.i.value=i;ju.q.value=ss(5.05,5.4,p);ju.o.value=ss(4.05,4.4,p)*(1-ss(5.85,6.05,p));ju.m.value=0;
+   const i=ss(4.1,4.75,p);ju.i.value=i;ju.q.value=ss(5.05,5.4,p);ju.o.value=ss(4.05,4.4,p)*(1-ss(5.85,6.05,p));
    jobs.position.set(0,m?-.55:0,mix(-3,0,i));if(p>4)pv.z+=ss(5.7,6.1,p)*-3;
    if(p>4){const g=m?0:-2.75*ss(4.3,4.8,p);pv.x+=g;pl.x+=g}
-   su.o.value=0;
-  }else{
-   const e=ss(9.9,10.9,p),f=ss(10.6,12.6,p),an=(tinch?0:now*.02)+f*.35;
-   const rr=mix(34,m?27:20,f),hh=mix(33,m?17:11,f);pv.set(Math.sin(an-.25)*rr+sx*3,mix(hh+5,hh,e)-sy*2,Math.cos(an-.25)*rr);pl.set(m?0:-5*(1-f*.4),0,m?2:0);
-   C.fov=m?46:38;jobs.position.set(0,0,0);ju.m.value=Math.max(.0002,ss(9.95,10.9,p));ju.o.value=ss(9.85,10.1,p);su.o.value=ss(10.05,10.7,p);
   }
   C.position.copy(pv);C.lookAt(pl);C.updateProjectionMatrix();sky.position.copy(pv);R.render(S,C);
  }}

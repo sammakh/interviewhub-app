@@ -70,6 +70,7 @@ export function ovozlar(x){
   belgi(){zarb(.55,85);for(const f of[187,311,523,842])ton(f,{v:.05,d:.7,type:'triangle',rev:.6})},
   ot(){shuv({a:.38,d:.6,v:.6,f:220,f2:1500,q:.6,pan:0,rev:.35});ton(70,{a:.3,v:.35,d:.6,f2:42,rev:.1})},
   yoqil(){[146.8,220,293.7,370,440,587.3,740].forEach((f,i)=>ton(f,{t:i*.13,a:.03,v:.075,d:2.4,type:'triangle',pan:i*.22-.65,rev:.9}));shuv({a:1.2,d:1.4,v:.3,f:200,f2:1800,q:.6,rev:.6})},
+  qush(){const f=2600+Math.random()*1500,p=Math.random()*1.6-.8;for(let i=0;i<2+Math.random()*3;i++)ton(f*(1+Math.random()*.2),{t:i*.11,a:.01,v:.018,d:.07,f2:f*1.35,pan:p,rev:.5})},
   matn(){shuv({a:.18,d:.5,v:.17,f:900,f2:3600,q:.8,pan:-.45,pan2:.1,rev:.5})},
   ustida(){ton(1250,{v:.022,d:.045,rev:.1})},
   bos(){ton(520,{v:.12,d:.06,rev:.12});ton(780,{t:.045,v:.08,d:.09,rev:.2})},
@@ -77,8 +78,8 @@ export function ovozlar(x){
  };
  // p chegaradan oldinga o‘tganda bir marta chalinadigan voqealar
  const VOQ=[[.42,'tormoz'],[.95,'matn'],[1.08,'klaviatura'],[1.92,'sokin'],[2.6,'matn'],[2.62,'qogoz'],[4.12,'matn'],[4.2,'nuqtalar'],[5.12,'matn'],
-  ...[0,1,2,3,4].map(i=>[5.17+i*.055,'besh',i]),[6.12,'signal'],...[0,1,2].flatMap(i=>[[6.35+i*.85+.3,'belgi'],[6.35+i*.85+.72,'ot']]),[9,'matn'],[9.05,'tormoz'],[9.98,'yoqil'],[10.28,'matn']];
- let op=0,ob=0,och=0,oy=0,sig=false;
+  ...[0,1,2,3,4].map(i=>[5.17+i*.055,'besh',i]),[6.12,'signal'],...[0,1,2].flatMap(i=>[[6.35+i*.85+.3,'belgi'],[6.35+i*.85+.72,'ot']]),[9,'matn'],[9.05,'tormoz']];
+ let op=0,ob=0,och=0,oy=0,oq_=0,sig=false;
  return{E,chiq,lim,
   yoq(){x.resume&&x.resume();chiq.gain.cancelScheduledValues(now());put(chiq.gain,.9,.25)},
   och(){chiq.gain.cancelScheduledValues(now());put(chiq.gain,0,.06)},
@@ -93,9 +94,9 @@ export function ovozlar(x){
    put(of.gain,ss(.95,1.3,p)*(1-ss(1.8,2.1,p))*.2*r);
    const y=s.yorildi?(b<1?(1-b)*.8:0):h;
    put(ol.gain,(p>2.6&&p<4.3?y:0)*.7,.06);put(ta.gain,s.yorildi?0:h*h*.3,.05);put(tf.frequency,250+h*h*3200,.05);for(const[o,f]of[[t1,55],[t2,55],[t3,82.4]])put(o.frequency,f*(1+h*1.1),.05);
-   put(sh.gain,ss(9.95,10.7,p)*.24*r);
-   akkord(p<.95?'tong':p<1.9?'oqshom':!s.yorildi?'xavf':p<6.1?'bosh':p<9.9?'yol':'shahar');
-   put(mu.gain,(s.javob?.2+.1*ss(9.95,10.7,p):.1)*r*(1-h*.5),.5);put(muf.frequency,s.javob?700+500*ss(10,11,p)+500*v:380,.4);
+   put(sh.gain,(s.sh||0)*.2);if(s.sh>.3&&t>oq_){E.qush();oq_=t+1.2+Math.random()*4};
+   akkord(p<.95?'tong':p<1.9?'oqshom':!s.yorildi?'xavf':p<6.1?'bosh':!(s.sh>.3)?'yol':'shahar');
+   put(mu.gain,(s.javob?.2+.1*(s.sh||0):.1)*Math.max(r,s.sh||0)*(1-h*.5),.5);put(muf.frequency,s.javob?700+500*(s.sh||0)+500*v:380,.4);
    if(h>.02&&!s.yorildi){if(t>och){E.chirs(h);och=t+.02+Math.random()*(.17-.12*h)}if(t>oy){E.yurak(h);oy=t+.95-.5*h}}
    else if(s.yorildi&&b<.8&&t>och){E.chirs(.6);och=t+.03+Math.random()*.09}
    if(s.yorildi&&b>=.3&&ob<.3&&b<1&&ob>0)E.shart();ob=b;

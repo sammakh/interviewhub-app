@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Interview Hub: logistikaga kurssiz</title>
 <meta name="description" content="375 ta logistika e’lonidan 5 tasi kurs so‘ragan. Interview Hub sizni kursga emas, intervyuga tayyorlaydi.">
-<meta name="claude:search" content="Interview Hub sayti: 3D hikoya, kurs shart emasligi, 375 vakansiya, tungi Toshkent xaritasi, lavozimlar, intervyugacha yo‘l, savollar">
+<meta name="claude:search" content="Interview Hub sayti: 3D hikoya, kurs shart emasligi, 375 vakansiya, interaktiv shahar, bugungi va umumiy vakansiyalar, lavozimlar, intervyugacha yo‘l, savollar">
 <meta name="theme-color" content="#050407">
 <meta property="og:title" content="Logistikaga kurssiz">
 <meta property="og:description" content="375 ta e’londan 5 tasi kurs so‘ragan. Qo‘ng‘iroqni ko‘taring.">
@@ -31,7 +31,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:460;line-height:1.02;letter-spacin
 .vin{position:fixed;inset:0;height:var(--lvh);pointer-events:none;background:radial-gradient(120% 95% at 50% 45%,transparent 45%,rgba(3,2,5,.72))}
 @keyframes don{0%{transform:none}25%{transform:translate(-31px,17px)}50%{transform:translate(23px,-29px)}75%{transform:translate(-13px,-41px)}}
 .akt{position:relative;pointer-events:none}
-#a1{height:calc(var(--lvh)*4.4)}#a2{height:calc(var(--lvh)*8.8)}
+#a1{height:calc(var(--lvh)*4.4)}#a2{height:calc(var(--lvh)*5.95)}
 
 /* matn sahnalari */
 .gap{position:fixed;inset:0;height:100svh;z-index:4;pointer-events:none;opacity:0;visibility:hidden;--i:0;--o:0;text-shadow:0 0 42px rgba(5,3,8,.55)}
@@ -103,7 +103,7 @@ section>.w{max-width:1240px;margin:auto}
 h2{font-size:clamp(44px,7.2vw,112px);margin-bottom:.5em;max-width:12em}
 h2 em{font-style:italic}
 .qora{background:var(--ink)}.oq{background:var(--cream);color:#120c0e;--line:rgba(18,12,14,.18);--dim:#6a5d58}
-#lavozimlar{border-radius:36px 36px 0 0;box-shadow:0 -1px 0 var(--line)}
+
 .lv{list-style:none;padding:0;border-top:1px solid var(--line)}
 .lv li{border-bottom:1px solid var(--line)}
 .lv button{width:100%;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:20px;text-align:left;padding:clamp(15px,1.7vw,24px) 0;transition:padding .45s cubic-bezier(.2,.8,.2,1),color .3s,opacity .3s}
@@ -117,6 +117,45 @@ h2 em{font-style:italic}
 #xarita{padding-top:0;padding-bottom:clamp(70px,9vw,130px)}
 .fr{border-radius:24px;overflow:hidden;border:1px solid var(--line);margin:0 calc(max(3vw,12px) - max(6vw,24px))}
 .fr iframe{display:block;width:100%;height:min(86vh,860px);border:0;background:#0f0e13}
+/* interaktiv shahar */
+#shahar{padding:0;height:calc(var(--lvh)*1.55);--b:0;color:#fff}
+#shahar:before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 2px);height:60vh;background:linear-gradient(transparent,#e9e3da);pointer-events:none}
+.oyna{position:sticky;top:0;height:100svh;overflow:hidden;background:#e9e3da;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.oyna.surilyapti,.oyna.surilyapti *{cursor:grabbing!important}
+.rasm{position:absolute;left:0;top:0;width:4200px;height:2800px;max-width:none;transform-origin:0 0;will-change:transform;-webkit-user-drag:none}
+.jonli{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.oyna:after{content:"";position:absolute;inset:0 0 40%;background:linear-gradient(#e9e3da 6%,transparent);opacity:calc(1.7 - var(--b)*2);pointer-events:none}.pins,.halqa,.bq,.sst,.soya{opacity:clamp(0,calc(var(--b)*3 - 1.6),1)}.pins,.halqa{position:absolute;left:0;top:0;width:0;height:0}
+.halqa{transform-origin:0 0}.halqa svg{position:absolute;left:-470px;top:-560px;width:940px;height:860px;overflow:visible;pointer-events:none}.halqa a{pointer-events:auto}.halqa .yz{font:700 62px Manrope,sans-serif;letter-spacing:.16em;fill:#fff}
+.halqa a:hover .nr{opacity:1}.halqa .nr{opacity:.8;transition:opacity .3s}
+.soya{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(10,8,14,.66),transparent 34%,transparent 74%,rgba(10,8,14,.5))}
+.bulut{position:absolute;inset:-30%;pointer-events:none;background-size:100% 100%;opacity:calc((1 - var(--b))*1.5)}.bulut.u{transform:translate(calc(var(--b)*-46%),calc(var(--b)*-22%)) scale(calc(1.1 + var(--b)))}.bulut.v{transform:translate(calc(var(--b)*46%),calc(var(--b)*24%)) scale(calc(1.2 + var(--b)))}
+.sst{position:absolute;left:max(6vw,24px);top:clamp(76px,11vh,110px);pointer-events:none}.sst h2{font-size:clamp(40px,5.6vw,88px);margin:0 0 .12em;text-shadow:0 2px 30px rgba(10,8,14,.5)}.sst p{max-width:22em;color:#f1e9df;text-shadow:0 1px 12px rgba(10,8,14,.8)}
+.rj{display:inline-flex;gap:4px;padding:4px;margin-top:18px;border-radius:99px;background:rgba(12,10,14,.62);backdrop-filter:blur(14px);pointer-events:auto}
+.rj button{min-height:44px;padding:0 18px;border-radius:99px;font-weight:650;font-size:15px;color:#fff;white-space:nowrap}.rj b{font-weight:600;opacity:.65;margin-left:7px;font-variant-numeric:tabular-nums}.rj [aria-pressed=true]{background:var(--cream);color:#120c0e}
+.pin{position:absolute;left:0;top:0;width:0;height:0;cursor:pointer}
+.pin i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 7px rgba(255,255,255,.35),0 4px 14px rgba(0,0,0,.4)}.pin i:after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #fff;animation:puls 2.2s ease-out infinite}
+.pin span{position:absolute;left:0;bottom:19px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;min-height:36px;padding:0 13px;border-radius:99px;background:rgba(14,11,16,.86);color:#fff;font-weight:650;font-size:14px;white-space:nowrap;transition:background .25s,color .25s}.pin b{font-variant-numeric:tabular-nums;color:#ff8176}
+.pin span:before{content:"";position:absolute;inset:-6px -4px -34px}
+.pin:hover,.pin.on{z-index:3}.pin:hover span,.pin.on span{background:var(--red)}.pin:hover b,.pin.on b{color:#fff}.pin:focus-visible{outline:0}.pin:focus-visible span{outline:3px solid #fff;outline-offset:2px}
+.bq{position:absolute;right:max(3vw,16px);bottom:calc(24px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,44px)}.bq button{width:48px;height:48px;border-radius:50%;background:rgba(40,36,42,.66);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.28);font-size:22px;line-height:1;color:#fff}.bq button:hover{background:var(--red)}
+.bq [data-k="+"]{grid-area:1/2}.bq [data-k=c]{grid-area:2/1}.bq [data-k=o]{grid-area:2/3}.bq [data-k="-"]{grid-area:3/2}
+.karta{position:absolute;z-index:4;right:max(5vw,24px);top:50%;width:min(384px,calc(100vw - 24px));max-height:calc(100svh - 120px);overflow:auto;overscroll-behavior:contain;background:#fff;color:#141013;border-radius:28px;padding:9px;box-shadow:0 30px 80px rgba(8,5,12,.5);opacity:0;visibility:hidden;transform:translateY(-44%) scale(.96);transition:.4s cubic-bezier(.2,.9,.2,1);cursor:auto;touch-action:pan-y}
+.karta.on{opacity:1;visibility:visible;transform:translateY(-50%)}
+.kr{height:172px;border-radius:20px;background-size:360% auto;background-color:#cfc8bd}
+.yp{position:absolute;right:18px;top:18px;width:44px;height:44px;border-radius:50%;background:#fff}.yp:before,.yp:after{content:"";position:absolute;left:14px;top:21px;width:16px;height:2px;background:#141013;transform:rotate(45deg)}.yp:after{transform:rotate(-45deg)}
+.ki{padding:16px 13px 10px}.ks{color:#c21526;font-weight:650;font-size:14px}.ki h3{font-size:42px;margin:.04em 0 .1em}.kt{color:#5d5350;font-size:15.5px}
+.ki dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:14px 0;padding:13px 0;border-block:1px solid #e8e1d8;font-size:15px}.ki dt{color:#7b706b}.ki dd{margin:0;font-weight:600;text-align:right}
+.kb{display:flex;gap:8px;align-items:center;margin-top:14px}.oc,.qo{flex:1;display:grid;place-items:center;min-height:50px;padding:0 14px;border-radius:99px;background:#141013;color:#fff!important;font-weight:650;font-size:15.5px;text-decoration:none;text-align:center;transition:background .25s}.oc:hover{background:var(--red)}.qo{background:#f0ebe4;color:#141013!important}.qo:hover{background:#e4dcd2}
+.vr{display:flex;align-items:center;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}.vr button{width:36px;height:50px;font-size:25px}
+.kz{font-size:13px;color:#7b706b;margin-top:12px;line-height:1.4}
+#bugun{padding-bottom:0}#bugun h2{margin-bottom:.25em}.sn{color:var(--dim);font-size:clamp(17px,1.5vw,20px);margin-bottom:2em}
+.bl{list-style:none;padding:0;border-top:1px solid var(--line)}.bl li{border-bottom:1px solid var(--line)}
+.bl button{width:100%;display:grid;grid-template-columns:3fr 2.4fr 2.2fr 1.4fr 1.8fr;gap:18px;align-items:baseline;text-align:left;padding:19px 0;color:var(--dim);transition:padding .35s,color .25s}.bl b{font:440 clamp(26px,2.6vw,38px)/1.1 var(--serif);color:var(--cream);letter-spacing:-.02em}.bl .py{text-align:right;color:var(--cream);font-weight:600}
+@media(hover:hover){.bl button:hover{padding-left:16px;color:var(--cream)}.bl button:hover b{font-style:italic}}
+.bk{display:inline-block;margin-top:26px;padding:10px 0;font-weight:650;text-underline-offset:6px;text-decoration-color:var(--red);text-decoration-thickness:2px}
+@media(max-width:800px){.oyna.ochiq .sst{opacity:0;visibility:hidden}.sst h2{font-size:clamp(38px,11.4vw,56px)}.sst p{font-size:15px;max-width:19em}.bq{display:none}.pin span{font-size:13px;min-height:32px;padding:0 11px}
+ .karta{right:12px;left:12px;width:auto;top:auto;bottom:calc(84px + env(safe-area-inset-bottom));max-height:calc(100svh - 170px);transform:translateY(30px)}.karta.on{transform:none}.kr{height:104px}.ki h3{font-size:34px}.ki{padding:12px 11px 6px}.ki dl{margin:10px 0;padding:10px 0;gap:5px 14px;font-size:14.5px}
+ .bl button{grid-template-columns:1fr auto;gap:3px 16px;padding:16px 0}.bl button span{font-size:15px}.bl span:nth-child(2){grid-column:1;grid-row:2}.bl span:nth-child(3){grid-column:1;grid-row:3}.bl span:nth-child(4){grid-column:2;grid-row:2;text-align:right}.bl .py{grid-column:2;grid-row:1;font-size:14px!important}}
+@media(prefers-reduced-motion:reduce){.pin i:after{animation:none}}
 .note{color:var(--dim);font-size:15px;margin-top:18px;max-width:44em}
 .lead{font-size:clamp(18px,1.7vw,23px);max-width:32em;color:var(--dim);margin:-.6em 0 2.6em;line-height:1.5}
 .yo{list-style:none;padding:0;counter-reset:q;border-top:1px solid var(--line)}
@@ -139,7 +178,7 @@ footer{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content
  #kish{bottom:auto;top:calc(12% + .92em)}.gap p,.gap .past{bottom:calc(92px + 3svh + env(safe-area-inset-bottom))!important}.vin{background:linear-gradient(transparent 62%,rgba(4,2,6,.78) 86%),radial-gradient(120% 95% at 50% 45%,transparent 45%,rgba(3,2,5,.72))}
  .gap .t{font-size:clamp(48px,15.4vw,92px)}.gap .k{font-size:clamp(27px,7.6vw,40px)}
  .faq{grid-template-columns:1fr;gap:0}.yo li{grid-template-columns:56px 1fr}.yo p{grid-column:2}
- #lavozimlar{border-radius:26px 26px 0 0}.top .logo{font-size:15px}.vaqt{width:42vw}
+ .top .logo{font-size:15px}.vaqt{width:42vw}
 }
 @media(max-height:720px){#hold{width:88px;height:88px}#eshik{padding-top:12svh;padding-bottom:104px}.otk{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){.don,.sur button,.sur span,#hold:before,#pas:after{animation:none}.gap .t,.gap .t+.t{transform:none}html{scroll-behavior:auto}}
@@ -165,7 +204,6 @@ footer{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content
 <div class="gap" data-a="5.12" data-b="6"><span class="t l" style="top:14%;color:#ff5a4d">5 tasi</span><span class="t l" style="top:calc(14% + .92em)">kurs <em>so‘ragan</em></span><p class="l past">Qolgan 370 tasi kurs haqida yozmagan. Ayrimlarida soha bilimi so‘ralgan, uni intervyuga tayyorlanishda olsa bo‘ladi.</p></div>
 <div class="gap" data-a="6.1" data-b="6.62"><span class="t k l" style="top:20%">Ular so‘raydigani <em>boshqa</em></span></div>
 <div class="gap" data-a="8.95" data-b="9.85"><span class="t k l" style="top:14%">Yo‘lni topish</span><span class="t l" style="top:calc(14% + .55em)"><span class="s">bizdan</span></span><p class="l" style="bottom:19%">Lavozim tanlash, CV, qisqa tayyorgarlik va 3 tagacha intervyu. Suhbatdan o‘tish sizdan.</p></div>
-<div class="gap" data-a="10.25" data-b="13"><span class="t l" style="top:13%">307 tasi</span><span class="t l" style="top:calc(13% + .92em)"><em>Toshkentda</em></span><p class="l" style="bottom:21%">Qizil chiroqlar vakansiya chiqqan joylar. Qolgan 68 tasi viloyatlarda. <a href="#xarita">Xaritani ochish</a></p></div>
 </div>
 
 <div id="bos"><button id="hold" aria-label="Bosib turing: kurs shartini olib tashlash"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="48"/><circle class="f" cx="52" cy="52" r="48"/></svg>Bosib<br>turing</button><button class="otk" data-otk>O‘tkazib yuborish</button></div>
@@ -175,15 +213,27 @@ footer{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content
 <div id="davom" hidden>
 <div class="akt" id="a2"></div>
 <main>
+<section id="shahar" aria-label="Interaktiv shahar"><div class="oyna">
+<img class="rasm" alt="Tepadan ko‘rinadigan shahar: teleminora, moviy gumbazlar, ofis binolari va yo‘ldagi truck’lar" draggable="false"><canvas class="jonli" aria-hidden="true"></canvas>
+<div class="halqa"><svg viewBox="-470 -560 940 860"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2b3d" stop-opacity="0"/><stop offset="1" stop-color="#ff2b3d" stop-opacity=".5"/></linearGradient><path id="hy" d="M-376,-34 A376,247 0 0 0 376,-34"/></defs><a href="https://t.me/interviewhub_bot?start=sayt" aria-label="Interview Hub: o‘zimni sinab ko‘raman"><g class="nr"><path fill="url(#hg)" d="M-376,-400 L-376,0 A376,247 0 0 0 376,0 L376,-400 A376,247 0 0 1 -376,-400Z"/><ellipse rx="376" ry="247" fill="#ff2b3d" fill-opacity=".14" stroke="#ff5a66" stroke-width="5"/><text class="yz" dy="-6"><textPath href="#hy" startOffset="0">O‘ZIMNI SINAB KO‘RAMAN · O‘ZIMNI SINAB KO‘RAMAN · O‘ZIMNI SINAB KO‘RAMAN ·<animate class="ay" attributeName="startOffset" from="0" to="-1130" dur="16s" repeatCount="indefinite"/></textPath></text></g></a></svg></div>
+<div class="soya"></div><div class="pins"></div>
+<div class="sst"><h2>Qaysi eshik <em>sizniki?</em></h2><p>Shaharni suring, binoni bosing: ichida ochiq vakansiya bor.</p><div class="rj" role="group" aria-label="Qaysi vakansiyalar"><button class="rb" aria-pressed="true" hidden>Bugungi</button><button class="rh" aria-pressed="false">Umumiy</button></div></div>
+<div class="bq"><button data-k="+" aria-label="Kattalashtirish">+</button><button data-k="c" aria-label="Chapga">‹</button><button data-k="o" aria-label="O‘ngga">›</button><button data-k="-" aria-label="Kichraytirish">−</button></div>
+<div class="karta" role="region" aria-label="Vakansiya"></div>
+<div class="bulut u"></div><div class="bulut v"></div>
+</div></section>
+
+<section class="qora" id="bugun" hidden><div class="w"><h2></h2><p class="sn"></p><ul class="bl"></ul><a class="bk" href="#xarita">Barcha vakansiyalarni ko‘rish</a></div></section>
+
 <section class="qora" id="lavozimlar"><div class="w">
 <h2>Sizga nima <em>yoqadi?</em></h2>
 <ul class="lv" id="lv"></ul>
 </div></section>
 
 <section class="qora" id="xarita"><div class="w">
-<h2>Tungi <em>Toshkent</em></h2>
-<p class="lead">Nuqtani bosing: maosh, smena va til talabi ochiladi.</p>
-<div class="fr"><iframe id="map" src="xarita.html#embed" title="Tungi Toshkent vakansiyalar xaritasi" loading="lazy"></iframe></div>
+<h2>Barcha <em>vakansiyalar</em></h2>
+<p class="lead">375 ta e’lon bitta xaritada. Nuqtani bosing: maosh, smena va til talabi ochiladi.</p>
+<div class="fr"><iframe id="map" data-src="xarita.html#embed" title="Barcha vakansiyalar xaritasi"></iframe></div>
 <p class="note">2026-yil iyul – 2027-yil yanvar e’lonlari. Bu bozordagi vakansiyalar, intervyu boshqa kompaniyada ham bo‘lishi mumkin. <a href="xarita.html">To‘liq ekranda ochish</a></p>
 </div></section>
 
@@ -216,7 +266,7 @@ footer{position:absolute;left:0;right:0;bottom:96px;display:flex;justify-content
 </main>
 </div>
 
-<div class="dock"><nav id="menu" aria-label="Bo‘limlar"><a href="#lavozimlar">Lavozimlar</a><a href="#xarita">Tungi Toshkent</a><a href="#jarayon">Intervyugacha yo‘l</a><a href="#savollar">Savollar</a></nav>
+<div class="dock"><nav id="menu" aria-label="Bo‘limlar"><a href="#shahar">Shahar</a><a href="#lavozimlar">Lavozimlar</a><a href="#xarita">Barcha vakansiyalar</a><a href="#jarayon">Intervyugacha yo‘l</a><a href="#savollar">Savollar</a></nav>
 <div class="q"><a class="go" href="https://t.me/interviewhub_bot?start=sayt">O‘zimni sinab ko‘raman</a><button id="mb" aria-label="Menyu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 18 12" aria-hidden="true"><path d="M2 3h14"/><path d="M2 9h14"/></svg></button></div></div>
 
 <noscript><style>#eshik,#bos,#pas{display:none}[hidden]{display:block!important}</style></noscript>
@@ -264,14 +314,14 @@ const el=document.createElement('div');el.style.cssText='position:absolute;heigh
 const olch=()=>{VH=el.offsetHeight||innerHeight};olch();addEventListener('resize',olch);
 history.scrollRestoration='manual';scrollTo(0,0);
 const kotar=()=>{if(javob)return;javob=true;chal('kotar');$('eshik').classList.add('ket');$('eshik').inert=true;$('a1').hidden=false;olch()};
-const yor=()=>{if(yorildi)return;yorildi=true;$('davom').hidden=false;$('bos').classList.remove('on');chal('portla');navigator.vibrate?.(40)};
-const och=id=>{kotar();if(!yorildi){yorildi=true;b=1;$('davom').hidden=false}k=1;$('bos').classList.remove('on');const t=$(id);scrollTo({top:t.getBoundingClientRect().top+scrollY,behavior:'instant'});ps=scrollY/VH;t.setAttribute('tabindex','-1');t.focus({preventScroll:true})};
-document.querySelectorAll('[data-otk]').forEach(x=>x.onclick=()=>och('lavozimlar'));
+const yor=()=>{if(yorildi)return;yorildi=true;$('davom').hidden=false;yukla();$('bos').classList.remove('on');chal('portla');navigator.vibrate?.(40)};
+const och=id=>{kotar();if(!yorildi){yorildi=true;b=1;$('davom').hidden=false;yukla()}k=1;$('bos').classList.remove('on');const t=$(id);scrollTo({top:t.getBoundingClientRect().top+scrollY,behavior:'instant'});ps=scrollY/VH;t.setAttribute('tabindex','-1');t.focus({preventScroll:true})};
+document.querySelectorAll('[data-otk]').forEach(x=>x.onclick=()=>och('shahar'));
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();yop();const id=a.hash.slice(1);if(id=='a1')scrollTo({top:0,behavior:'instant'});else och(id)});
 const yop=()=>{$('menu').classList.remove('open');$('mb').setAttribute('aria-expanded',false)};
 $('mb').onclick=()=>$('mb').setAttribute('aria-expanded',$('menu').classList.toggle('open'));
 addEventListener('keydown',e=>{if(e.key=='Escape')yop()});
-if(location.hash.length>1&&$(location.hash.slice(1))&&$('davom').contains($(location.hash.slice(1))))och(location.hash.slice(1));
+setTimeout(()=>{if(location.hash.length>1&&$(location.hash.slice(1))&&$('davom').contains($(location.hash.slice(1))))och(location.hash.slice(1));});
 
 // suring
 {const s=$('sur'),n=$('kot');let x0=null,x=0;const max=()=>s.clientWidth-70,put=v=>{x=Math.max(0,Math.min(max(),v));n.style.setProperty('--x',x+'px');s.firstElementChild.style.opacity=1-x/max()*1.6};
@@ -286,7 +336,7 @@ addEventListener('wheel',e=>{if(!javob&&e.deltaY>30)kotar()},{passive:true});
 
 const gaps=[...document.querySelectorAll('.gap')].map(n=>({n,a:+n.dataset.a,b:+n.dataset.b,i:-1,o:-1}));
 const qoy=(g,i,o)=>{i=Math.round(i*250)/250;o=Math.round(o*250)/250;if(i==g.i&&o==g.o)return;g.i=i;g.o=o;const s=g.n.style;s.setProperty('--i',i);s.setProperty('--o',o);s.opacity=i>0?1-o:0;s.visibility=i>0&&o<1?'visible':'hidden'};
-const past=$('lavozimlar');
+const past=$('shahar'),tag=past.nextElementSibling;
 let t0=performance.now(),jt=0;
 function kadr(now){
  requestAnimationFrame(kadr);
@@ -304,17 +354,24 @@ function kadr(now){
   else if(g.n.id=='kurs')qoy(g,ss(2.6,2.95,ps),yorildi?ss(0,.22,b):0);
   else qoy(g,g.a<0?ss(.55,1,k):ss(g.a,g.a+.26,ps),ss(g.b-.2,g.b,ps))}
  // 18:00 dan 03:00 gacha, bitta tungi smena
- lin.style.transform=`translateX(${-clamp(ps/12)*36*TIK}px)`;
- let r=1;if(yorildi){const q=past.getBoundingClientRect().top;r=q/innerHeight;document.body.classList.toggle('pastda',q<60);}
+ lin.style.transform=`translateX(${-clamp(ps/10)*36*TIK}px)`;
+ let r=1;if(yorildi){const q=past.getBoundingClientRect().top;r=q/innerHeight;document.body.classList.toggle('pastda',past.getBoundingClientRect().bottom<innerHeight*.9);}
+ const shk=yorildi&&sha?sha.kadr(dt):0;
  const j=(now/1000)%2.4;if(!javob&&j<jt)chal('jir');jt=j;
- if(A&&yoq&&!document.hidden)A.kadr({p:ps,k:javob?k:0,h,b,javob,yorildi,v:(ps-po)/Math.max(dt,.001),r:clamp(r)});po=ps;
+ if(A&&yoq&&!document.hidden)A.kadr({p:ps,k:javob?k:0,h,b,javob,yorildi,v:(ps-po)/Math.max(dt,.001),r:clamp(r),sh:shk});if(shk>.55&&!kirdi){kirdi=true;chal('yoqil')}po=ps;
  if(son&&r>0&&!document.hidden)son.kadr({p:ps,k,j:Math.max(0,Math.sin(j*26)*.5+.5)*(j<1?1:0),h,b},dt,now/1000);
 }
 requestAnimationFrame(kadr);
 import('./sahna.js').then(m=>m.sahna($('c'),{tinch,mashina:p=>chal('mashina',p)})).then(s=>{son=s}).catch(e=>console.warn('3D ochilmadi:',e.message));
 
-const m=$('map');
-addEventListener('message',e=>{if(e.source===m.contentWindow&&e.data&&e.data.ihMap>0)m.style.height=m.clientWidth<900?Math.min(e.data.ihMap,20000)+'px':''});
+// interaktiv shahar va e’lonlar
+let sha=null,kirdi=false;
+const m=$('map'),yukla=()=>{if(!m.getAttribute('src'))m.src=m.dataset.src;sha?.yukla()};
+import('./shahar.js').then(x=>{sha=x.shahar({sek:$('shahar'),lav:LAV,chal,tinch,xarita:p=>{m.contentWindow.postMessage({ihPos:p},'*');och('xarita')}});if(yorildi)yukla();m.contentWindow?.postMessage({ihSora:1},'*')}).catch(e=>console.warn('Shahar ochilmadi:',e.message));
+if(tinch)document.querySelector('.ay').remove();
+{// bulut: brauzerda chiziladi
+ const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');for(let i=0;i<70;i++){const a=Math.random()*256,b=Math.random()*256,r=30+Math.random()*52,g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,'rgba(236,230,221,.62)');g.addColorStop(1,'rgba(236,230,221,0)');x.fillStyle=g;x.fillRect(0,0,256,256)}for(const n of document.querySelectorAll('.bulut'))n.style.backgroundImage=`url(${c.toDataURL()})`}
+addEventListener('message',e=>{if(e.source===m.contentWindow&&Array.isArray(e.data?.ihElon))sha?.elonlar(e.data.ihElon);if(e.source===m.contentWindow&&e.data&&e.data.ihMap>0)m.style.height=m.clientWidth<900?Math.min(e.data.ihMap,20000)+'px':''});
 </script>
 </body>
 </html>

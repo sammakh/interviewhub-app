@@ -576,7 +576,10 @@ $('more').onclick=()=>{lim_+=STEP;list()};$('all').onclick=()=>pick(null);$('reg
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=JOBS[b.dataset.i];if(!j.xy)return;pick([key(j)]);if(innerWidth<900)$('map').scrollIntoView({block:'start',behavior:'smooth'})};
 draw();
 const ro=new ResizeObserver(view);ro.observe($('map'));
-if(EMBED){const hs=new ResizeObserver(()=>parent.postMessage({ihMap:Math.ceil(document.querySelector('.app').getBoundingClientRect().height)},'*'));hs.observe(document.querySelector('.app'))}
+if(EMBED){const hs=new ResizeObserver(()=>parent.postMessage({ihMap:Math.ceil(document.querySelector('.app').getBoundingClientRect().height)},'*'));hs.observe(document.querySelector('.app'));
+ document.querySelector('.app h1').textContent='Umumiy vakansiyalar';
+ const ber=()=>parent.postMessage({ihElon:JOBS},'*');ber();
+ addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.ihSora)ber();if('ihPos' in e.data){pos=JOBS.some(j=>j.p==e.data.ihPos)?e.data.ihPos:'';per=0;shift='';noRu=false;sel=null;draw()}})}
 }
 </script>
 </body>
