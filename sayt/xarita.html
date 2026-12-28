@@ -5,111 +5,128 @@
 <title>Tungi Toshkent xaritasi</title>
 <meta name="claude:search" content="Interview Hub map of 375 US logistics vacancies in Uzbekistan, July 2026 to January 2027. Filter by position, month from July to January, shift or no Russian needed, and tap a pin or group on a night map of Tashkent to see pay, hours and language, and open Batafsil for company type, landmark, training, work days, interview time and requirements. Black, red and beige job map in Uzbek, also called a vacancy map.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Manrope:wght@400..700&display=swap">
+<script>if(location.hash=='#embed')document.documentElement.classList.add('embed')</script>
 <style>
-:root{color-scheme:dark;--bg:#0B0B0F;--wall:#1C1B22;--line:#3F3C47;--ink:#F3EDE3;--soft:#C9C2B8;--red:#E11D2E;--pink:#FF6B79}
+:root{color-scheme:dark;--ink:#070609;--cream:#f4ebdd;--dim:#a79f9a;--red:#e11d2e;--och:#ff6b5f;--line:rgba(244,235,221,.16);--serif:"Bodoni Moda","Didot",serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,Arial,sans-serif;overflow-x:clip}
-h1,h2,h3,p{margin:0}
-button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;grid-template-rows:auto minmax(0,1fr);height:100%}
-@media(max-width:899px){.app{display:block;height:auto}}
-/* bosh sahifa ichida (xarita.html#embed): balandlikni index.html boshqaradi */
-.home{margin-left:auto;color:var(--ink);font-weight:700;display:inline-flex;align-items:center;min-height:44px}
-.embed .home,.embed aside .foot:last-child{display:none}
-@media(max-width:899px){.embed body{overflow:hidden}}
+body{background:var(--ink);color:var(--cream);font:16px/1.5 Manrope,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd,ul{margin:0}ul{padding:0;list-style:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--och);outline-offset:4px;border-radius:4px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,34vw,460px);grid-template-rows:auto auto minmax(0,1fr);column-gap:clamp(20px,3vw,56px);height:100%;padding:18px clamp(16px,3vw,44px) 0}
+.embed .app{padding:0}
+
+/* alohida ochilganda tepa qator; bosh sahifa ichida sarlavha index.html da */
+.top{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding-bottom:18px}
+h1{font:italic 440 clamp(26px,3vw,40px)/1.1 var(--serif);letter-spacing:-.02em}
+.top>*{white-space:nowrap}.top a{font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:6px;text-decoration-color:var(--red)}
+.embed .top,.embed #aloqa{display:none}
+
+/* filtr: bitta gap */
+.gap{grid-column:1;grid-row:2;font:440 clamp(25px,2.75vw,42px)/1.42 var(--serif);letter-spacing:-.015em;text-wrap:pretty;padding:4px 0 10px;position:relative;z-index:2}
+.gap .qidir{color:var(--dim)}
+.tan{position:relative;display:inline-block;white-space:nowrap;font-style:italic;line-height:1.16;border-bottom:1.5px solid var(--red);transition:color .3s,border-color .3s}
+.tan:after{content:"";display:inline-block;width:.24em;height:.24em;margin:0 .1em .22em .26em;border:solid var(--red);border-width:0 1.5px 1.5px 0;rotate:45deg}
+.tan:has(select:focus-visible){outline:2px solid var(--och);outline-offset:4px;border-radius:4px}
+.tan.on{color:var(--och)}
+@media(hover:hover){.tan:hover{color:#fff;border-color:var(--cream)}}
+.tan select{position:absolute;inset:-6px 0;width:100%;opacity:0;cursor:pointer;font:16px Manrope,sans-serif;appearance:none}
+.tan option{background:#141118;color:var(--cream)}
+
+/* xarita */
+.map{grid-column:1;grid-row:3;position:relative;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;
+ -webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 90%,transparent),linear-gradient(transparent,#000 6%,#000 90%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 7%,#000 90%,transparent),linear-gradient(transparent,#000 6%,#000 90%,transparent);mask-composite:intersect}
+.map svg:active{cursor:grabbing}
+.tum{fill:#100c12;stroke:rgba(244,235,221,.15);transition:fill .5s}
+.tum.bor{cursor:pointer}
+@media(hover:hover){.tum.bor:hover{fill:#1b1219}}
+.tum.on{fill:#2a1118;stroke:rgba(255,107,95,.5)}
+.li{transition:opacity .7s;pointer-events:none}
+.li .hal{fill:url(#nur);opacity:.62;transition:opacity .5s}.li .oz{fill:#ffe9c9;transition:fill .4s}
+.li.off{opacity:.07}
+.li.on .hal{fill:url(#nurq);opacity:1}.li.on .oz{fill:#ff5a4e}
+.li.mil .hal{animation:mil 4.6s ease-in-out infinite}
+@keyframes mil{50%{opacity:.2}}
+.pin{cursor:pointer}.pin circle{fill:transparent}.pin:focus{outline:none}.pin:focus-visible circle{stroke:var(--och)}
+.hal2{fill:none;stroke:var(--cream);opacity:0;pointer-events:none}.hal2.on{opacity:.9}
+@media(hover:hover){.pin:hover circle{stroke:rgba(244,235,221,.6)}}
+.dn{text-anchor:middle;fill:#d9cfc2;font-family:var(--serif);font-style:italic;pointer-events:none;paint-order:stroke;stroke:var(--ink);stroke-linejoin:round;transition:fill .3s,opacity .5s}
+.dn tspan{fill:var(--dim);font:600 .66em Manrope,sans-serif}
+.dn.yoq{opacity:.32}.dn.on{fill:#fff}.dn.on tspan{fill:var(--och)}
+.past{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:0 2px 14px;pointer-events:none}
+.past>*{pointer-events:auto}
+#reg{font:italic 440 clamp(19px,1.6vw,23px)/1.2 var(--serif);min-height:44px;border-bottom:1.5px solid var(--red);text-align:left}
+#reg[aria-pressed=true]{color:var(--och)}
+.osm{font-size:12.5px;color:var(--dim);margin-top:10px}
+.zoom{display:flex;gap:8px}
+.zoom button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(7,6,9,.7);font-size:20px;line-height:1;transition:background .3s,color .3s}
+@media(hover:hover){.zoom button:hover{background:var(--cream);color:var(--ink)}}
+
+/* ro‘yxat */
+aside{grid-column:2;grid-row:2/4;overflow-y:auto;overscroll-behavior:auto;padding:10px 14px 90px 2px;scrollbar-width:thin;scrollbar-color:rgba(244,235,221,.22) transparent;
+ -webkit-mask:linear-gradient(#000 calc(100% - 90px),transparent);mask:linear-gradient(#000 calc(100% - 90px),transparent)}
+.son{display:flex;align-items:baseline;gap:.16em;font:440 clamp(76px,8.4vw,132px)/.86 var(--serif);letter-spacing:-.045em;font-variant-numeric:lining-nums;padding-bottom:14px}
+.son small{font:600 16px/1.3 Manrope,sans-serif;letter-spacing:0;color:var(--dim)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:48px;border-bottom:1px solid var(--line)}
+h2{font:600 16px/1.35 Manrope,sans-serif}
+#all{min-height:44px;font-weight:600;color:var(--och);flex:none;text-decoration:underline;text-underline-offset:5px}
+#nt{padding:14px 0;border-bottom:1px solid var(--line);color:var(--dim)}
+#list li{border-bottom:1px solid var(--line)}
+summary{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:15px 0 14px;cursor:pointer;list-style:none;transition:padding .4s cubic-bezier(.2,.8,.2,1)}
+summary::-webkit-details-marker{display:none}
+summary h3{font:440 clamp(25px,2vw,31px)/1.12 var(--serif);letter-spacing:-.02em}
+summary .vaqt{font:italic 440 clamp(19px,1.5vw,22px)/1.3 var(--serif);text-align:right;white-space:nowrap;align-self:end}
+summary p{color:var(--dim);font-size:15px;margin-top:4px}
+summary .sana{text-align:right;white-space:nowrap}
+summary .pay{color:var(--cream);font-weight:650}
+details[open] h3{font-style:italic}details[open] .vaqt{color:var(--och)}
+@media(hover:hover){summary:hover{padding-left:12px}}
+.dt{padding:2px 0 22px}
+dl{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px 14px;font-size:15px}
+dt{color:var(--dim)}dd{font-weight:600}
+.rq{margin-top:16px;font-size:15px}.rq p{color:var(--dim);margin-bottom:3px}.rq li{padding:3px 0 3px 18px;position:relative;font-weight:600}
+.rq li:before{content:"";position:absolute;left:1px;top:.82em;width:7px;height:1.5px;background:var(--red)}
+#more{width:100%;min-height:56px;font:italic 440 22px/1.2 var(--serif);border-bottom:1px solid var(--line);text-align:left}
+#more:after{content:" ↓";color:var(--red);font-style:normal}
+.foot{margin-top:20px;font-size:14px;color:var(--dim)}.foot a{color:var(--cream);font-weight:600}
+
+@media(max-width:899px){
+ .app,.embed .app{display:block;height:auto}.app{padding:14px 18px 0}
+ .embed body{overflow:hidden}
+ .gap{font-size:clamp(25px,7.2vw,38px);line-height:1.5;padding-bottom:4px}
+ .map{height:auto}.map svg{position:static;display:block;height:clamp(350px,100vw,620px);-webkit-mask:linear-gradient(transparent,#000 5%,#000 93%,transparent);mask:linear-gradient(transparent,#000 5%,#000 93%,transparent)}.past{position:static;align-items:center;padding:6px 0 0}
+ aside{overflow:visible;padding:26px 0 24px;-webkit-mask:none;mask:none}
+ .son{font-size:clamp(84px,25vw,132px)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>if(location.hash=='#embed')document.documentElement.classList.add('embed')</script>
 </head>
 <body>
 <div class="app">
-<style>
-header{grid-column:1/-1;padding:16px 20px 12px;border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.logo{width:44px;height:44px;flex:none;border:6px solid var(--red);border-radius:50%;background:#FFF8EF;color:#0B0B0F;font-weight:800;font-size:17px;line-height:31px;text-align:center}
-h1{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;letter-spacing:-.5px}
-.top p{color:var(--soft)}
-.row{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding:3px;scrollbar-width:thin}
-.row button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--wall);font-weight:600;white-space:nowrap}
-.row button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#FFF8EF}
-.row button b{opacity:.75;margin-left:5px}
-</style>
-<header>
-<div class="top"><div class="logo" aria-hidden="true">ih</div><h1>Tungi Toshkent</h1><p><b id="count"></b> · 2026-yil iyul – 2027-yil yanvar</p><a class="home" href="index.html">Interview Hub sayti</a></div>
-<div class="row" id="fpos" role="group" aria-label="Lavozim"></div>
-<div class="row" id="fmon" role="group" aria-label="E’lon oyi"></div>
-<div class="row" id="fmore" role="group" aria-label="Smena va til"></div>
-</header>
-<style>
-.map{position:relative;overflow:hidden;background:#0B0B0F}
-.map svg{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
-.map svg:active{cursor:grabbing}
-@media(max-width:899px){.map{height:clamp(360px,100vw,560px)}}
-.zoom{position:absolute;right:16px;bottom:16px;display:grid;gap:8px}
-.zoom button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--wall);font-size:24px;font-weight:700}
-.reg{position:absolute;left:12px;top:12px;min-height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--wall);font-weight:700}
-.reg[aria-pressed=true]{background:#FFF8EF;color:#0B0B0F}
-@media(max-width:899px){.reg{top:auto;bottom:36px}}
-.osm{position:absolute;left:12px;bottom:8px;font-size:13px;color:var(--soft)}
-.osm a{color:inherit}
-.pin{cursor:pointer}
-.pin .halo{fill:var(--red);opacity:.28}
-.pin .dot{fill:var(--red);stroke:var(--ink);transition:fill .2s}
-.pin text{fill:#FFF8EF;font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.pin.on .dot{fill:#FFF8EF;stroke:var(--red)}
-.pin.on text{fill:#0B0B0F}
-.pin.on .halo{opacity:.55}
-.pin:focus-visible{outline:none}.pin:focus-visible .dot{stroke:var(--pink)}
-.dn{fill:var(--soft);text-anchor:middle;font-weight:600;pointer-events:none;paint-order:stroke;stroke:#0B0B0F}
-</style>
+<div class="top"><h1>Tungi Toshkent</h1><a href="index.html">Interview Hub sayti</a></div>
+<div class="gap" role="group" aria-label="Vakansiya filtri"><span class="qidir">Qidiryapman:</span>
+ <span class="tan"><span></span><select id="fpos" aria-label="Lavozim"></select></span>,
+ <span class="tan"><span></span><select id="fsh" aria-label="Smena"></select></span>,
+ <span class="tan"><span></span><select id="fru" aria-label="Rus tili"></select></span>,
+ <span class="tan"><span></span><select id="fmon" aria-label="E’lon oyi"></select></span></div>
 <main class="map" id="map">
-<svg id="svg" role="group" aria-label="Toshkent xaritasi, vakansiyalar nuqtalari bilan"></svg>
-<button class="reg" id="reg"></button>
-<p class="osm"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>
-<div class="zoom"><button id="zin" aria-label="Yaqinlashtirish">+</button><button id="zout" aria-label="Uzoqlashtirish">−</button></div>
+<svg id="svg" role="group" aria-label="Toshkent xaritasi: har bir chiroq bitta vakansiya"></svg>
+<div class="past"><div><button id="reg"></button><p class="osm"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p></div>
+<div class="zoom"><button id="zout" aria-label="Uzoqlashtirish">−</button><button id="zin" aria-label="Yaqinlashtirish">+</button></div></div>
 </main>
-<style>
-aside{border-left:1px solid var(--line);overflow-y:auto;padding:18px 20px 28px;background:#121117}
-@media(max-width:899px){aside{border:0;overflow:visible}}
-.head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
-h2{font-size:20px;font-weight:800;line-height:1.2}
-#all{min-height:44px;border:1px solid var(--line);border-radius:12px;background:none;padding:0 14px;font-weight:600;flex:none}
-#nt{margin-top:10px;padding:12px 14px;border:1px dashed var(--pink);border-radius:12px;font-size:15px}
-.row .old{border-style:dashed}
-#more{width:100%;min-height:48px;margin-top:12px;border:1px solid var(--line);border-radius:14px;background:none;font-weight:700}
-#list>li{min-width:0}
-#list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
-@media(min-width:620px) and (max-width:899px){#list{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-#list>li{background:var(--wall);border:1px solid transparent;border-radius:16px}
-#list>li:hover{border-color:var(--line)}
-#list button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:16px;padding:14px 16px 10px}
-summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 16px;border-top:1px solid var(--line);font-weight:700;cursor:pointer;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary::after{content:'+';font-size:22px;color:var(--pink)}
-details[open] summary::after{content:'−'}
-.dt{padding:0 16px 14px}.dt dl{margin-top:2px}
-#list h3{font-size:18px;font-weight:800;display:flex;justify-content:space-between;gap:10px}
-#list h3 span{font-weight:600;font-size:15px;color:var(--soft);text-align:right}
-dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:3px 10px;margin:8px 0 0;font-size:15px}
-dt{color:var(--soft)}dd{margin:0;font-weight:600}
-.rq{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.rq p{width:100%;font-size:14px;color:var(--soft)}
-.rq ul{margin:0;padding-left:18px;width:100%;font-size:15px;font-weight:600}
-.rq span{background:#2B2932;border-radius:8px;padding:3px 9px;font-size:14px;font-weight:600}
-.pay{color:var(--pink)}
-.foot{margin-top:18px;font-size:14px;color:var(--soft)}
-.foot a{color:var(--ink);font-weight:700}
-</style>
 <aside>
+<p class="son"><span id="count"></span><small>ta<br>vakansiya</small></p>
 <div class="head"><h2 id="title" aria-live="polite"></h2><button id="all" hidden>Hammasi</button></div>
 <p id="nt" hidden></p>
 <ul id="list"></ul>
 <button id="more" hidden></button>
-<p class="foot">Nuqtalar taxminiy, ko‘pi faqat tuman bo‘yicha qo‘yilgan. Kompaniya nomi ko‘rsatilmaydi. Vakansiyalar 2026-yil iyul – 2027-yil yanvar uchun, sana — eng so‘nggi ochilish kuni. Kuni aniq bo‘lmasa, faqat oyi yozilgan. Suhbat vaqti Toshkent vaqti bilan, HR bilan aniqlab oling. Maosh e’londagi raqam, kafolat emas.</p>
-<p class="foot">Bepul konsultatsiya: <a href="https://www.instagram.com/interview.hubuz/">Instagram @interview.hubuz</a> yoki <a href="https://t.me/interview_hubuz">Telegram @interview_hubuz</a></p>
+<p class="foot">Chiroqlar o‘rni taxminiy, ko‘pi faqat tuman bo‘yicha qo‘yilgan. Kompaniya nomi ko‘rsatilmaydi. Vakansiyalar 2026-yil iyul – 2027-yil yanvar uchun, sana — eng so‘nggi ochilish kuni. Kuni aniq bo‘lmasa, faqat oyi yozilgan. Suhbat vaqti Toshkent vaqti bilan, HR bilan aniqlab oling. Maosh e’londagi raqam, kafolat emas.</p>
+<p class="foot" id="aloqa">Bepul konsultatsiya: <a href="https://www.instagram.com/interview.hubuz/">Instagram @interview.hubuz</a> yoki <a href="https://t.me/interview_hubuz">Telegram @interview_hubuz</a></p>
 </aside>
 </div>
 <script>
@@ -491,54 +508,71 @@ const JOBS=[{"p":"Accounting","pl":"Bektemir","xy":[3367,2144],"reg":0,"h":[],"s
 {"p":"Updater","pl":"Yunusobod","xy":[3144,3453],"reg":0,"h":[],"s":["tun"],"pay":"","en":"B2+","ru":"B2","rq":["IELTS 6.5 darajasi","18 yoshdan","Yaxshi muloqot","Kompyuterda ishlash","Talabalar qabul qilinmaydi","Ofisga yaqin yashash"],"ms":[7],"d":16,"co":"Yirik kompaniya","mt":"Bodomzor metrosi","iv":"HR bilan kelishiladi","sk":["Logistikani umumiy tushunish","Rus tilida gaplasha olish","Ofisdan 7 km ichida yashash"]},
 {"p":"Updater","pl":"Yunusobod","xy":[3201,3594],"reg":0,"h":[],"s":[],"pay":"","en":"C1","ru":"","rq":["18 yoshdan","HR uchun ovozli yoki video xabar"],"ms":[7],"d":8,"co":"Yuk tashuvchi kompaniya, yirik","iv":"CV’dan so‘ng, 19:00 dan keyin"}];
 // ms: months open, 13 = January 2027. d: day of the latest opening (0 = unknown).
-// Shown under Batafsil: co company, mt landmark, wd work days, tr training, iv interview, sk specifics, rq requirements.
+// co company, mt landmark, wd work days, tr training, iv interview, sk specifics, rq requirements.
 // is the latest opening still ahead of the viewer's today?
 const soon=j=>new Date(2026,j.ms.at(-1)-1,j.d||1)>new Date();
 const $=i=>document.getElementById(i),X=u=>u*.75,Y=v=>4100-v;
 const pts=s=>s.split(' ').map(p=>{const[a,b]=p.split(',');return X(+a)+','+Y(+b)}).join(' ');
 const SH={kech:'Kechki smena',kun:'Kunduzgi smena',tun:'Tungi smena'};
-const EMBED=document.documentElement.classList.contains('embed'),STEP=EMBED&&innerWidth<900?3:40;
-let lim_=STEP,pos='',shift='',noRu=false,per=0,sel=null;
+const EMBED=document.documentElement.classList.contains('embed'),TOR=()=>innerWidth<900,STEP=EMBED&&TOR()?5:40;
+let lim_=STEP,pos='',shift='',noRu=false,per=0,sel=null,foc=-1;
 const lastM=Math.max(...JOBS.flatMap(j=>j.ms)),eff=m=>Math.min(m,lastM);
-const hit=(j,skip)=>(skip=='pos'||!pos||j.p==pos)&&(!shift||j.s.includes(shift))&&(!noRu||!j.ru)&&(skip=='mon'||!per||j.ms.includes(eff(per)));
+const hit=(j,skip)=>(skip=='pos'||!pos||j.p==pos)&&(skip=='sh'||!shift||j.s.includes(shift))&&(skip=='ru'||!noRu||!j.ru)&&(skip=='mon'||!per||j.ms.includes(eff(per)));
 const MO={7:'Iyul',8:'Avgust',9:'Sentabr',10:'Oktabr',11:'Noyabr',12:'Dekabr',13:'Yanvar'},months=[...new Set(JOBS.flatMap(j=>j.ms))].sort((a,b)=>a-b);
-const key=j=>j.xy.join(),inSel=j=>sel=='reg'?j.reg:!!j.xy&&sel.includes(key(j));
-// filters
+// sel: null, 'reg' (viloyatlar), 'pl:Tuman' yoki xaritadagi nuqtalar ro‘yxati
+const key=j=>j.xy.join(),inSel=j=>sel=='reg'?j.reg:typeof sel=='string'?j.pl==sel.slice(3):!!j.xy&&sel.includes(key(j));
+// filtr gapi
 const names=[...new Set(JOBS.map(j=>j.p))].map(p=>[p,JOBS.filter(j=>j.p==p).length]).sort((a,b)=>b[1]-a[1]);
 function chips(){
- const inPos=JOBS.filter(j=>hit(j,'pos'));
- $('fpos').innerHTML=`<button data-p="" aria-pressed="${!pos}">Hammasi<b>${inPos.length}</b></button>`+names.map(([p])=>`<button data-p="${p}" aria-pressed="${pos==p}">${p}<b>${inPos.filter(j=>j.p==p).length}</b></button>`).join('');
- $('fmore').innerHTML=Object.entries(SH).map(([k,t])=>`<button data-s="${k}" aria-pressed="${shift==k}">${t}</button>`).join('')+`<button data-r="1" aria-pressed="${noRu}">Rus tili shart emas</button>`;
- const inMon=JOBS.filter(j=>hit(j,'mon'));$('fmon').innerHTML=`<button data-o="0" aria-pressed="${!per}">Barcha oylar</button>`+months.map(m=>`<button data-o="${m}" aria-pressed="${per==m}"${m>lastM?' class="old"':''}>${MO[m]}${m>lastM?'':`<b>${inMon.filter(j=>j.ms.includes(m)).length}</b>`}</button>`).join('');
+ const qoy=(id,joriy,umumiy,opt)=>{const s=$(id),v=String(joriy);s.innerHTML=`<option value="">${umumiy}</option>`+opt.map(([k,t,n])=>`<option value="${k}">${t}, ${n} ta</option>`).join('');s.value=v;const w=s.parentNode;w.classList.toggle('on',!!v);w.firstElementChild.textContent=v?opt.find(o=>o[0]==v)[1]:umumiy};
+ const son=(skip,f)=>JOBS.filter(j=>hit(j,skip)&&f(j)).length;
+ qoy('fpos',pos,'barcha lavozimlar',names.map(([p])=>[p,p,son('pos',j=>j.p==p)]));
+ qoy('fsh',shift,'istalgan smena',Object.entries(SH).map(([k,t])=>[k,t.toLowerCase(),son('sh',j=>j.s.includes(k))]));
+ qoy('fru',noRu?1:'','rus tili farqsiz',[[1,'rus tili shart emas',son('ru',j=>!j.ru)]]);
+ qoy('fmon',per||'','barcha oylar',months.map(m=>[m,MO[m].toLowerCase()+' e’lonlari',son('mon',j=>j.ms.includes(m))]));
 }
-// base map
+// asos xarita
 const svg=$('svg');
 const labels={'Olmazor':[2138,3653],'Yunusobod':[2555,3875],'Mirzo Ulug‘bek':[3560,3480],'Shayxontohur':[2041,3079],'Uchtepa':[1560,2745],'Chilonzor':[1800,2560],'Yakkasaroy':[2400,2655],'Mirobod':[2960,2510],'Yashnobod':[3620,2900],'Sergeli':[2560,2150],'Yangihayot':[2250,1850],'Bektemir':[3380,2230],'Yangi Toshkent':[4300,2300]};
-const used=new Set(JOBS.map(j=>j.pl));
-svg.innerHTML=GEO.d.map(d=>d[2].map(r=>`<polygon points="${pts(r)}" fill="${used.has(d[0])?'#231A20':'#15141A'}" stroke="#4F4A57" stroke-width="5"/>`).join('')).join('')
- +GEO.r.map(r=>`<polyline points="${pts(r)}" fill="none" stroke="#3A3842" stroke-width="4"/>`).join('')
- +GEO.w.map(r=>`<polyline points="${pts(r)}" fill="none" stroke="#31475C" stroke-width="7"/>`).join('')
- +GEO.l.map(r=>`<polyline points="${pts(r)}" fill="none" stroke="#7A6E62" stroke-width="5" stroke-dasharray="14 9"/>`).join('')
- +'<g id="dn"></g><g id="pins"></g>';
-// view
-const HOME={x:X(1150),y:Y(4010),w:X(3150),h:2480};
+const used=new Set(JOBS.map(j=>j.pl)),NS='vector-effect="non-scaling-stroke"';
+// har bir vakansiya bitta chiroq; bir nuqtadagilar atrofga yoyiladi
+const LI=[],nK={};JOBS.forEach((j,i)=>{if(!j.xy)return;const n=nK[key(j)]=(nK[key(j)]??-1)+1,a=n*2.4+j.xy[0];LI.push({i,j,x:X(j.xy[0]),y:Y(j.xy[1]),dx:Math.cos(a)*7.5*Math.sqrt(n),dy:Math.sin(a)*7.5*Math.sqrt(n),r:1.5+((i*37)%10)/11})});
+svg.innerHTML=`<defs><radialGradient id="nur"><stop offset="0" stop-color="#ffc27a" stop-opacity=".95"/><stop offset=".25" stop-color="#ff9a4a" stop-opacity=".38"/><stop offset="1" stop-color="#ff7a3a" stop-opacity="0"/></radialGradient><radialGradient id="nurq"><stop offset="0" stop-color="#ff4a3e"/><stop offset=".3" stop-color="#e11d2e" stop-opacity=".5"/><stop offset="1" stop-color="#e11d2e" stop-opacity="0"/></radialGradient><radialGradient id="shafaq"><stop offset="0" stop-color="#8a3a20" stop-opacity=".42"/><stop offset=".55" stop-color="#5a1a18" stop-opacity=".16"/><stop offset="1" stop-color="#5a1a18" stop-opacity="0"/></radialGradient></defs>`
+ +GEO.d.map(d=>d[2].map(r=>`<polygon class="tum${used.has(d[0])?' bor':''}" data-t="${d[0]}" points="${pts(r)}" stroke-width="1" ${NS}/>`).join('')).join('')
+ +'<g pointer-events="none">'+`<ellipse cx="${X(2650)}" cy="${Y(3050)}" rx="1250" ry="1150" fill="url(#shafaq)"/>`
+ +GEO.r.map(r=>`<polyline points="${pts(r)}" fill="none" stroke="#f4ebdd" stroke-opacity=".10" stroke-width="1" ${NS}/>`).join('')
+ +GEO.w.map(r=>`<polyline points="${pts(r)}" fill="none" stroke="#3f6b80" stroke-opacity=".5" stroke-width="1.6" stroke-linejoin="round" ${NS}/>`).join('')
+ +GEO.l.map(r=>`<polyline points="${pts(r)}" fill="none" stroke="#ffc48a" stroke-opacity=".16" stroke-width="1" stroke-dasharray="2 5" ${NS}/>`).join('')
+ +'</g><g id="chir">'+LI.map(l=>`<g class="li${l.i%6==0?' mil':''}"><circle class="hal" r="13"${l.i%6==0?` style="animation-delay:-${(l.i*.73%4.6).toFixed(2)}s"`:''}/><circle class="oz" r="${l.r.toFixed(2)}"/></g>`).join('')+'</g><g id="dn"></g><g id="pins"></g><circle class="hal2" id="hal2" r="1"/>';
+const chir=[...$('chir').children],tum=[...svg.querySelectorAll('.tum')];
+// ko‘rinish
+const HOME={x:X(1150),y:Y(4170),w:X(3150),h:2660};
 let v={...HOME};
 const lim=()=>{v.w=Math.max(260,Math.min(3600,v.w));v.x=Math.max(500,Math.min(3900-v.w*.5,v.x));v.y=Math.max(-300,Math.min(2500-v.h*.5,v.y))};
 function view(){
  const b=svg.getBoundingClientRect(),W=b.width||700,H=b.height||600;
  svg.setAttribute('viewBox',`${v.x} ${v.y} ${v.w} ${v.h}`);
  const u=1/Math.min(W/v.w,H/v.h);
+ const ki=TOR()?.78:1;LI.forEach((l,n)=>chir[n].setAttribute('transform',`translate(${l.x+l.dx*u} ${l.y+l.dy*u}) scale(${u*ki})`));
  const g=new Map();JOBS.forEach(j=>{if(j.xy&&hit(j)){const k=key(j);g.has(k)||g.set(k,{ks:[k],js:[],x:X(j.xy[0]),y:Y(j.xy[1])});g.get(k).js.push(j)}});
+ // bosiladigan joylar: yaqin chiroqlar birlashadi
  const cl=[];[...g.values()].sort((a,b)=>b.js.length-a.js.length).forEach(p=>{const c=cl.find(c=>Math.hypot(c.x-p.x,c.y-p.y)<34*u);if(c){c.ks.push(...p.ks);c.js.push(...p.js)}else cl.push({...p,ks:[...p.ks],js:[...p.js]})});
- const off=[];for(const dy of[0,-26,26,-48,48,-70,70])for(const dx of[0,-34,34,-66,66])off.push([dx,dy]);const put=[];
- $('dn').innerHTML=Object.entries(labels).map(([n,[a,c]])=>{const hw=(n.length*4+4)*u,o=off.find(([dx,dy])=>{const x=X(a)+dx*u,y=Y(c)+dy*u;return!cl.some(c=>{const r=(c.js.length>1?Math.min(21,11+Math.sqrt(c.js.length)*2):8)*u+3*u;return Math.abs(c.x-x)<hw+r&&Math.abs(c.y-(y-4*u))<r+7*u})&&!put.some(q=>Math.abs(q[0]-x)<q[2]+hw&&Math.abs(q[1]-y)<16*u)});if(!o)return'';const x=X(a)+o[0]*u,y=Y(c)+o[1]*u;put.push([x,y,hw]);return`<text class="dn" x="${x}" y="${y}" font-size="${13*u}" stroke-width="${3*u}">${n}</text>`}).join('');
- const isOn=c=>Array.isArray(sel)&&c.ks.some(k=>sel.includes(k));
- $('pins').innerHTML=cl.sort((a,b)=>isOn(a)-isOn(b)).map(c=>{const n=c.js.length,r=(n>1?Math.min(21,11+Math.sqrt(n)*2):8)*u;
-  return `<g class="pin${isOn(c)?' on':''}" data-k="${c.ks.join(';')}" tabindex="0" role="button" aria-label="${c.js[0].pl}: ${n} ta vakansiya" transform="translate(${c.x} ${c.y})"><circle r="${22*u}" fill="transparent"/><circle class="halo" r="${r+5*u}"/><circle class="dot" r="${r}" stroke-width="${2*u}"/>${n>1?`<text font-size="${14*u}">${n}</text>`:''}</g>`}).join('');
+ $('pins').innerHTML=cl.map(c=>`<g class="pin" data-k="${c.ks.join(';')}" tabindex="0" role="button" aria-label="${c.js[0].pl}: ${c.js.length} ta vakansiya" transform="translate(${c.x} ${c.y})"><title>${c.js.length} ta vakansiya</title><circle r="${20*u}" stroke-width="1" ${NS}/></g>`).join('');
+ const ox=v.x+v.w/2,fs=TOR()?15.5:18,off=[];for(const dy of[0,-24,24,-46,46])for(const dx of[0,-34,34,-62,62])off.push([dx,dy]);const put=[];
+ $('dn').innerHTML=Object.entries(labels).map(([n,[a,c]])=>{const s=JOBS.filter(j=>j.pl==n&&hit(j)).length,hw=(n.length*fs*.24+12)*u;if(!s&&TOR())return'';
+  let best=null,bs=1e9;for(const[dx,dy]of off){let x=X(a)+dx*u;const y=Y(c)+dy*u;if(Math.abs(X(a)-ox)>W*u/2)continue;x=Math.max(ox-W*u/2+hw+12*u,Math.min(ox+W*u/2-hw-12*u,x));if(put.some(q=>Math.abs(q[0]-x)<q[2]+hw&&Math.abs(q[1]-y)<fs*1.5*u))continue;const t=LI.filter(l=>hit(l.j)&&Math.abs(l.x+l.dx*u-x)<hw+4*u&&Math.abs(l.y+l.dy*u-(y-fs*.3*u))<fs*.75*u).length*30+Math.hypot(dx,dy);if(t<bs){bs=t;best=[x,y]}}
+  if(!best)return'';put.push([...best,hw]);return`<text class="dn${s?'':' yoq'}${sel=='pl:'+n?' on':''}" x="${best[0]}" y="${best[1]}" font-size="${fs*u}" stroke-width="${3.5*u}">${n}${s?`<tspan dx="${5*u}">${s}</tspan>`:''}</text>`}).join('');
+ yoq();
+}
+// yoniq, o‘chiq va tanlangan chiroqlar
+function yoq(){
+ LI.forEach((l,n)=>{const c=chir[n].classList,h=hit(l.j);c.toggle('off',!h);c.toggle('on',h&&(foc==l.i||!!sel&&inSel(l.j)))});
+ tum.forEach(t=>t.classList.toggle('on',sel=='pl:'+t.dataset.t));
+ const l=LI.find(l=>l.i==foc),h=$('hal2'),u=1/svg.getScreenCTM().a;h.classList.toggle('on',!!l);if(l){h.setAttribute('transform',`translate(${l.x+l.dx*u} ${l.y+l.dy*u}) scale(${13*u})`);h.setAttribute('stroke-width',1/13)}
 }
 function zoom(f,cx=v.x+v.w/2,cy=v.y+v.h/2){const w=v.w;v.w*=f;lim();const q=v.w/w;v.h*=q;v.x=cx-(cx-v.x)*q;v.y=cy-(cy-v.y)*q;lim();view()}
 const at=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
-svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&(EMBED||innerWidth<900))return;e.preventDefault();zoom(e.deltaY>0?1.15:.87,...at(e))},{passive:false});
+svg.addEventListener('wheel',e=>{if(!e.ctrlKey&&(EMBED||TOR()))return;e.preventDefault();zoom(e.deltaY>0?1.15:.87,...at(e))},{passive:false});
 const pt=new Map();let moved=0,gap=0;
 svg.addEventListener('pointerdown',e=>{pt.set(e.pointerId,e);moved=0;gap=0});
 addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;
@@ -547,37 +581,41 @@ addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;
  if(pt.size==2){const[a,b]=[...pt.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);moved=99;if(gap)zoom(gap/d,...at({clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}));gap=d}});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{
  const o=pt.get(e.pointerId);pt.delete(e.pointerId);gap=0;
- if(t=='pointerup'&&o&&moved<8){const p=document.elementFromPoint(e.clientX,e.clientY)?.closest?.('.pin');pick(p?p.dataset.k.split(';'):null)}});
+ if(t=='pointerup'&&o&&moved<8){const el=document.elementFromPoint(e.clientX,e.clientY),p=el?.closest?.('.pin'),d=el?.closest?.('.tum.bor');
+  if(p)pick(p.dataset.k.split(';'));else{const k=d&&'pl:'+d.dataset.t;pick(k&&k!=sel&&JOBS.some(j=>hit(j)&&j.pl==d.dataset.t)?k:null)}}});
 svg.addEventListener('keydown',e=>{const p=e.target.closest('.pin');if(p&&(e.key=='Enter'||e.key==' ')){e.preventDefault();const k=p.dataset.k;pick(k.split(';'));svg.querySelector(`[data-k="${k}"]`)?.focus()}});
 $('zin').onclick=()=>zoom(.7);$('zout').onclick=()=>zoom(1.4);
-// extra details of one card
-const row=(t,x)=>x?`<dt>${t}</dt><dd>${x}</dd>`:'';
-const more=j=>`<dl>${row('Kompaniya',j.co)}${row('Mo‘ljal',j.mt)}${row('Ish kunlari',j.wd)}${row('O‘qitish',j.tr)}${row('Suhbat',j.iv)}${row('Oylar',j.ms.length>1&&j.ms.map(m=>MO[m].toLowerCase()).join(', '))}</dl>`
+// ro‘yxat
+const row=(t,x)=>x?`<dt>${t}</dt><dd>${x}</dd>`:'',til=x=>x=='B2+'?'Kuchli B2':x;
+const soat=j=>j.h.map(h=>h.split('-').map(x=>x.length>2?x:x+':00').join('–'));
+const sana=j=>`${j.d?j.d+'-':''}${MO[j.ms.at(-1)].toLowerCase()}`;
+const more=j=>`<dl>${row('Maosh',j.pay||'Suhbatda aniqlanadi')}${row('Ish vaqti',soat(j).join(', ')||j.s.map(x=>SH[x]).join(', ')||'Kelishiladi')}${row('Ingliz tili',til(j.en))}${row('Rus tili',til(j.ru)||'Shart emas')}${row(soon(j)?'Ochiladi':'Ochilgan',`${j.ms.at(-1)>12?2027:2026}-yil ${sana(j)}`)}${row('Kompaniya',j.co)}${row('Mo‘ljal',j.mt)}${row('Ish kunlari',j.wd)}${row('O‘qitish',j.tr)}${row('Suhbat',j.iv)}${row('Oylar',j.ms.length>1&&j.ms.map(m=>MO[m].toLowerCase()).join(', '))}</dl>`
  +(j.sk?.length?`<div class="rq"><p>Ish tafsilotlari</p><ul>${j.sk.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:'')
- +`<div class="rq"><p>Kompaniya talablari</p>${j.rq.length?j.rq.map(x=>`<span>${x}</span>`).join(''):'<span>Qo‘shimcha talab yozilmagan</span>'}</div>`;
-// list
+ +`<div class="rq"><p>Kompaniya talablari</p><ul>${(j.rq.length?j.rq:['Qo‘shimcha talab yozilmagan']).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+const kart=j=>{const h=soat(j);return`<li><details name="v" data-i="${JOBS.indexOf(j)}"><summary><h3>${j.p}</h3><span class="vaqt">${h[0]||(j.s[0]?SH[j.s[0]].split(' ')[0]:'Kelishiladi')}</span><p>${/\d/.test(j.pay)?`<span class="pay">${j.pay}</span> · `:''}${j.pl=='Toshkent'?'Toshkent, tuman yozilmagan':j.pl} · ingliz tili ${til(j.en).replace('K','k')}${j.ru?'':' · rus tili shart emas'}</p><p class="sana">${sana(j)}</p></summary><div class="dt">${more(j)}</div></details></li>`};
 function list(){
  const all=JOBS.filter(j=>hit(j)),js=sel?all.filter(inSel):all;
- $('count').textContent=all.length+' ta vakansiya';
- $('title').textContent=sel&&js.length?`${sel=='reg'?'Viloyatlar':[...new Set(js.map(j=>j.pl))].slice(0,2).join(', ')}, ${js.length} ta vakansiya`:all.length?'Barcha mos vakansiyalar':'Mos vakansiya topilmadi';
+ $('count').textContent=js.length;
+ $('title').textContent=!all.length?'Mos vakansiya topilmadi':!sel?'Eng yangilari tepada':sel=='reg'?'Viloyatlardagi vakansiyalar':[...new Set(js.map(j=>j.pl))].slice(0,2).join(', ');
  $('all').hidden=!sel;
  $('nt').hidden=per<=lastM;$('nt').textContent=`${MO[per]||''} uchun yangi e’lon hali kiritilmagan. Quyida oxirgi ma’lumot: ${MO[lastM].toLowerCase()} oyidagi vakansiyalar.`;
  const rn=all.filter(j=>j.reg).length;$('reg').hidden=!rn;$('reg').textContent=`Viloyatlarda ${rn} ta`;$('reg').setAttribute('aria-pressed',sel=='reg');
  const o=js.slice().sort((a,b)=>b.ms.at(-1)-a.ms.at(-1)||b.d-a.d);
- $('more').hidden=o.length<=lim_;$('more').textContent=`Yana ${Math.min(STEP,o.length-lim_)} ta ko‘rsatish`;
- $('list').innerHTML=o.slice(0,lim_).map(j=>`<li><button data-i="${JOBS.indexOf(j)}"><h3>${j.p}<span>${j.pl=='Toshkent'?'Toshkent, tuman yozilmagan':j.pl}</span></h3><dl><dt>Maosh</dt><dd class="${/\d/.test(j.pay)?'pay':''}">${j.pay||'Suhbatda aniqlanadi'}</dd><dt>Ish vaqti</dt><dd>${j.h.length?j.h.map(h=>h.split('-').map(x=>x.length>2?x:x+':00').join('–')).join(', '):j.s.map(x=>SH[x]).join(', ')||'Kelishiladi'}</dd><dt>Ingliz tili</dt><dd>${j.en=='B2+'?'Kuchli B2':j.en}</dd><dt>${soon(j)?'Ochiladi':'Ochilgan'}</dt><dd>${j.ms.at(-1)>12?2027:2026}-yil ${j.d?j.d+'-':''}${MO[j.ms.at(-1)].toLowerCase()}</dd><dt>Rus tili</dt><dd>${j.ru?(j.ru=='B2+'?'Kuchli B2':j.ru):'Shart emas'}</dd></dl></button><details><summary>Batafsil</summary><div class="dt">${more(j)}</div></details></li>`).join('');
+ $('more').hidden=o.length<=lim_;$('more').textContent=`Yana ${Math.min(STEP,o.length-lim_)} ta`;
+ const bor=$('list').children.length;
+ if(lim_>STEP&&bor==lim_-STEP)$('list').insertAdjacentHTML('beforeend',o.slice(bor,lim_).map(kart).join(''));else $('list').innerHTML=o.slice(0,lim_).map(kart).join('');
 }
-function pick(k){document.querySelector('aside').scrollTop=0;sel=k;lim_=STEP;view();list()}
-function draw(){lim_=STEP;if(sel&&!JOBS.some(j=>hit(j)&&inSel(j)))sel=null;chips();view();list()}
-$('fpos').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=$('fpos').scrollLeft;pos=b.dataset.p;draw();$('fpos').scrollLeft=l;$('fpos').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
-$('fmon').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=$('fmon').scrollLeft;per=+b.dataset.o;draw();$('fmon').scrollLeft=l;$('fmon').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
-$('fmore').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=[...$('fmore').children].indexOf(b);if(b.dataset.r)noRu=!noRu;else shift=shift==b.dataset.s?'':b.dataset.s;draw();$('fmore').children[i].focus({preventScroll:true})};
+function pick(k){document.querySelector('aside').scrollTop=0;sel=k;foc=-1;lim_=STEP;view();list()}
+function draw(){lim_=STEP;foc=-1;if(sel&&!JOBS.some(j=>hit(j)&&inSel(j)))sel=null;chips();view();list()}
+$('fpos').onchange=e=>{pos=e.target.value;draw()};$('fsh').onchange=e=>{shift=e.target.value;draw()};$('fru').onchange=e=>{noRu=!!e.target.value;draw()};$('fmon').onchange=e=>{per=+e.target.value;draw()};
 $('more').onclick=()=>{lim_+=STEP;list()};$('all').onclick=()=>pick(null);$('reg').onclick=()=>pick(sel=='reg'?null:'reg');
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const j=JOBS[b.dataset.i];if(!j.xy)return;pick([key(j)]);if(innerWidth<900)$('map').scrollIntoView({block:'start',behavior:'smooth'})};
+// qator ochilganda yoki ustiga kelinganda xaritadagi chirog‘i qizaradi
+const ochiq=()=>{const d=$('list').querySelector('details[open]');return d?+d.dataset.i:-1};
+$('list').addEventListener('toggle',()=>{foc=ochiq();yoq()},true);
+if(matchMedia('(hover:hover)').matches){$('list').onpointerover=e=>{const d=e.target.closest('details');if(d&&foc!=+d.dataset.i){foc=+d.dataset.i;yoq()}};$('list').onpointerleave=()=>{foc=ochiq();yoq()}}
 draw();
 const ro=new ResizeObserver(view);ro.observe($('map'));
 if(EMBED){const hs=new ResizeObserver(()=>parent.postMessage({ihMap:Math.ceil(document.querySelector('.app').getBoundingClientRect().height)},'*'));hs.observe(document.querySelector('.app'));
- document.querySelector('.app h1').textContent='Umumiy vakansiyalar';
  const ber=()=>parent.postMessage({ihElon:JOBS},'*');ber();
  addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.ihSora)ber();if('ihPos' in e.data){pos=JOBS.some(j=>j.p==e.data.ihPos)?e.data.ihPos:'';per=0;shift='';noRu=false;sel=null;draw()}})}
 }
